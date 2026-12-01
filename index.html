@@ -662,6 +662,39 @@
   /* letras miúdas fora (avisos de importação viram notificação flutuante) */
   .page-sub, .panel-sub, .import-note, .footer-note, .kpi-sub, .region-count{ display:none !important; }
   .btn-folder.busy{ opacity:.7; pointer-events:none; }
+  /* ---------- v4.1 · ajustes leves de layout (mais clean) ---------- */
+  :root{ --gray-200:#EEF0F3; --shadow:0 1px 2px rgba(16,24,40,.03); }
+  .content{ padding:28px 32px 60px; }
+  .sidebar{ border-right-color:#EEF0F3; }
+  .topbar{ border-bottom-color:#EEF0F3; }
+  .page-head{ margin-bottom:24px; }
+  .page-title{ font-size:21px; font-weight:700; letter-spacing:-.015em; }
+  .panel, .kpi-card{ border-color:#ECEEF2; box-shadow:var(--shadow); }
+  .panel{ padding:24px 26px; }
+  .panel-title{ font-size:15px; font-weight:650; }
+  .kpi{ padding:20px 22px; border-right-color:#F1F3F6; }
+  .kpi-num{ font-size:28px; font-weight:700; }
+  .kpi-label{ font-weight:500; color:#6B7280; margin-top:2px; }
+  .region-circle{ width:40px; height:40px; border-width:1.5px; font-size:14px; border-color:#E2E5EA; }
+  .region-tab.active .region-circle{ box-shadow:none; }
+  .region-name{ font-weight:600; }
+  .mini-kpi{ background:#F7F8FA; border-radius:12px; }
+  .mini-kpi-num{ font-weight:700; }
+  .mini-kpi-label{ font-weight:500; }
+  .mini-kpi.bad{ background:#FEF6F6; } .mini-kpi.warn{ background:#FFFAF1; }
+  .mini-kpi.good{ background:#F3FBF6; } .mini-kpi.reprog{ background:#F8F6FF; }
+  .bar-row{ margin-bottom:14px; }
+  .bar-label{ color:#374151; }
+  .bar-track{ height:8px; }
+  .bar-fill{ background:#3B82F6; }
+  .nav-item.active{ background:#EFF6FF; color:#1D4ED8; box-shadow:none; font-weight:600; }
+  .nav-item.active .nav-badge{ background:#DBEAFE; color:#1D4ED8; }
+  #navMenuEtypa .nav-item.active{ background:#FEF2F2; color:#B91C1C; box-shadow:none; }
+  #navMenuEtypa .nav-item.active .nav-badge{ background:#FEE2E2; color:#B91C1C; }
+  .btn{ border-color:#E5E7EB; }
+  .btn-primary{ border-color:var(--orange); }
+  thead th{ border-bottom-color:#EEF0F3; font-weight:600; }
+  tbody td{ border-bottom-color:#F3F4F6; }
   .btn-folder-again span{ max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 </style>
 </head>
