@@ -662,6 +662,23 @@
   /* letras miúdas fora (avisos de importação viram notificação flutuante) */
   .page-sub, .panel-sub, .import-note, .footer-note, .kpi-sub, .region-count{ display:none !important; }
   .btn-folder.busy{ opacity:.7; pointer-events:none; }
+  /* ---------- filtro Executados (Etypa) ---------- */
+  .btn-etypa-exec{ border-color:#FECACA; color:#B91C1C; background:#FEF2F2; font-weight:700; }
+  .btn-etypa-exec:hover{ background:#FEE2E2; }
+  .btn-etypa-exec.active{ background:#DC2626; border-color:#DC2626; color:#fff; box-shadow:0 3px 10px rgba(220,38,38,.28); }
+  .btn-etypa-exec .exec-count{ font-size:11px; font-weight:700; background:rgba(220,38,38,.12); border-radius:20px; padding:0 7px; }
+  .btn-etypa-exec.active .exec-count{ background:rgba(255,255,255,.25); }
+  .btn-etypa-exec-cfg{ color:#B91C1C; border-color:#FECACA; }
+  .btn-etypa-exec-cfg:hover{ background:#FEF2F2; }
+  .exec-list{ max-height:340px; overflow-y:auto; border:1px solid var(--gray-200); border-radius:12px; margin-top:8px; }
+  .exec-item{ display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--gray-100); font-size:13px; cursor:pointer; }
+  .exec-item:last-child{ border-bottom:none; }
+  .exec-item:hover{ background:#FEF7F7; }
+  .exec-item input{ width:16px; height:16px; accent-color:#DC2626; flex:none; }
+  .exec-item span{ flex:1; min-width:0; }
+  .exec-item b{ font-size:12px; color:var(--gray-500); font-weight:600; }
+  .exec-tools{ display:flex; gap:8px; align-items:center; margin-top:4px; }
+  .exec-tools input{ flex:1; }
   /* ---------- v4.1 · ajustes leves de layout (mais clean) ---------- */
   :root{ --gray-200:#EEF0F3; --shadow:0 1px 2px rgba(16,24,40,.03); }
   .content{ padding:28px 32px 60px; }
@@ -1322,6 +1339,13 @@
             <div class="page-sub">Base independente do painel principal — os serviços da sua equipe não entram aqui</div>
           </div>
           <div class="head-actions">
+            <button class="btn btn-etypa-exec" data-etypa-exec-toggle type="button" title="Mostrar só os serviços executados escolhidos">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+              Executados <span class="exec-count">0</span>
+            </button>
+            <button class="btn btn-icon btn-etypa-exec-cfg" data-etypa-exec-config data-admin-only="1" style="display:none;" type="button" title="Escolher os serviços do filtro Executados">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            </button>
             <input class="upload-input" id="etypaFileImport" type="file" accept=".csv,.xlsx,.xls" multiple>
             <button class="btn btn-primary" id="btnEtypaImport" data-admin-only="1" style="display:none;" title="Aceita CSV, XLSX e XLS">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
@@ -1364,6 +1388,13 @@
             <div class="page-sub">Ordens importadas na base Etypa — filtre, ordene e exporte separadamente do painel principal</div>
           </div>
           <div class="head-actions">
+            <button class="btn btn-etypa-exec" data-etypa-exec-toggle type="button" title="Mostrar só os serviços executados escolhidos">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+              Executados <span class="exec-count">0</span>
+            </button>
+            <button class="btn btn-icon btn-etypa-exec-cfg" data-etypa-exec-config data-admin-only="1" style="display:none;" type="button" title="Escolher os serviços do filtro Executados">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            </button>
             <button class="btn" id="btnEtypaExport" type="button">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
               Exportar Excel
@@ -1528,6 +1559,25 @@
     <div class="os-modal-body" id="teamDetailBody"></div>
     <div class="os-modal-foot">
       <button class="btn" id="teamDetailCloseFoot" type="button">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ETYPA: serviços executados ===================== -->
+<div class="form-modal-overlay" id="etypaExecOverlay">
+  <div class="form-modal wide">
+    <h3>Filtro Executados · Etypa</h3>
+    <label class="field-label">Marque os serviços que entram no filtro</label>
+    <div class="exec-tools">
+      <input class="field-input" id="etypaExecSearch" placeholder="Buscar serviço...">
+      <button class="btn btn-mini" id="btnEtypaExecAll" type="button">Marcar todos</button>
+      <button class="btn btn-mini" id="btnEtypaExecNone" type="button">Limpar</button>
+    </div>
+    <div class="exec-list" id="etypaExecList"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="btnEtypaExecSave" type="button">Salvar e aplicar</button>
+      <button class="btn" id="btnEtypaExecCancel" type="button">Cancelar</button>
+      <span class="result-count" id="etypaExecSel" style="margin-left:auto;"></span>
     </div>
   </div>
 </div>
@@ -3675,8 +3725,16 @@ function isEtypaServiceExcluded(servico){
   const norm = normaliseText(servico);
   return etypaExcludedServices.some(term => norm === normaliseText(term));
 }
+/* filtro "Executados": mostra só os serviços escolhidos (vale para Visão Geral, Ordens e Atraso da Etypa) */
+let ETYPA_EXEC = {terms:[], active:false};
+try{
+  const sv = JSON.parse(localStorage.getItem('etypa-executados') || 'null');
+  if(sv && Array.isArray(sv.terms)) ETYPA_EXEC = {terms: sv.terms.filter(t => typeof t === 'string' && t.trim()), active: !!sv.active};
+}catch(err){}
+function saveEtypaExec(){ try{ localStorage.setItem('etypa-executados', JSON.stringify(ETYPA_EXEC)); }catch(err){} }
+function isEtypaExecService(servico){ const n = normaliseText(servico); return ETYPA_EXEC.terms.some(t => normaliseText(t) === n); }
 function etypaRows(){
-  return ETYPA_FULL.filter(r => !isEtypaServiceExcluded(r.servico));
+  return ETYPA_FULL.filter(r => !isEtypaServiceExcluded(r.servico) && (!ETYPA_EXEC.active || isEtypaExecService(r.servico)));
 }
 function markEtypaExclusionsDirty(){
   const btn = document.getElementById('btnEtypaSaveExclusions');
@@ -3918,7 +3976,15 @@ function renderEtypaLate(){
   applyVisitedAll(body);
   updateEtypaBadges();
 }
+function updateEtypaExecButtons(){
+  document.querySelectorAll('[data-etypa-exec-toggle]').forEach(b => {
+    b.classList.toggle('active', ETYPA_EXEC.active);
+    const c = b.querySelector('.exec-count'); if(c) c.textContent = ETYPA_EXEC.terms.length;
+    b.title = ETYPA_EXEC.terms.length ? `Mostrar só: ${ETYPA_EXEC.terms.join(' · ')}` : 'Nenhum serviço escolhido — use a engrenagem ao lado';
+  });
+}
 function renderEtypaAll(){
+  updateEtypaExecButtons();
   initEtypaFilters();
   renderEtypaExclusionControls();
   renderEtypaOverview();
@@ -3995,7 +4061,7 @@ function bindEtypaControls(){
     renderEtypaTable();
   };
   const btnExport = document.getElementById('btnEtypaExport');
-  if(btnExport) btnExport.onclick = () => exportRows(etypaFilteredRows(), 'ordens_etypa', {title:'ETYPA · Ordens de Serviço'});
+  if(btnExport) btnExport.onclick = () => exportRows(etypaFilteredRows(), 'ordens_etypa', {title: ETYPA_EXEC.active ? 'ETYPA · Ordens de Serviço · Executados' : 'ETYPA · Ordens de Serviço'});
   const btnLateExport = document.getElementById('btnEtypaLateExport');
   if(btnLateExport) btnLateExport.onclick = () => exportRows(etypaLateRows(), 'ordens_etypa_em_atraso', {title:'ETYPA · OS em Atraso', sheetName:'Etypa em atraso'});
   const lateSearch = document.getElementById('etypaLateSearch');
@@ -4313,6 +4379,80 @@ function updateFolderAgain(){
   if(AUTO_SUPPORTED){
     autoLoadHandle().then(handle => { if(handle){ autoDirHandle = handle; autoCfg.folderName = handle.name; } updateFolderAgain(); });
   }
+})();
+
+/* ---------------- filtro Executados (Etypa): modal ---------------- */
+let etypaExecDraft = [];
+function renderEtypaExecList(){
+  const q = normaliseText(document.getElementById('etypaExecSearch').value || '');
+  const counts = {};
+  ETYPA_FULL.filter(r => !isEtypaServiceExcluded(r.servico)).forEach(r => { if(r.servico) counts[r.servico] = (counts[r.servico]||0)+1; });
+  etypaExecDraft.forEach(t => { if(!Object.keys(counts).some(k => normaliseText(k) === normaliseText(t))) counts[t] = 0; });
+  const isOn = sv => etypaExecDraft.some(t => normaliseText(t) === normaliseText(sv));
+  const list = Object.keys(counts).filter(sv => !q || normaliseText(sv).includes(q))
+    .sort((a,b) => (isOn(b) - isOn(a)) || counts[b] - counts[a] || a.localeCompare(b,'pt-BR'));
+  document.getElementById('etypaExecList').innerHTML = list.length ? list.map(sv => `
+    <label class="exec-item"><input type="checkbox" data-exec-sv="${escapeHtml(sv)}" ${isOn(sv) ? 'checked' : ''}><span>${escapeHtml(sv)}</span><b>${counts[sv]}</b></label>`).join('')
+    : '<div class="empty-state">Nenhum serviço na base Etypa. Importe as planilhas primeiro.</div>';
+  const n = etypaExecDraft.length;
+  document.getElementById('etypaExecSel').textContent = `${n} serviço${n === 1 ? '' : 's'} marcado${n === 1 ? '' : 's'}`;
+}
+function openEtypaExec(){
+  etypaExecDraft = ETYPA_EXEC.terms.slice();
+  document.getElementById('etypaExecSearch').value = '';
+  renderEtypaExecList();
+  document.getElementById('etypaExecOverlay').classList.add('show');
+}
+function closeEtypaExec(){ document.getElementById('etypaExecOverlay').classList.remove('show'); }
+function applyEtypaExec(){
+  etypaTableExtra = 0;
+  saveEtypaExec();
+  renderEtypaAll();
+  try{ renderNotifications(); }catch(err){}
+}
+(function bindEtypaExec(){
+  const ov = document.getElementById('etypaExecOverlay');
+  if(!ov) return;
+  document.addEventListener('click', e => {
+    const tg = e.target.closest('[data-etypa-exec-toggle]');
+    if(tg){
+      if(!ETYPA_EXEC.terms.length){
+        if(currentRole === 'admin') openEtypaExec(); else showToast('Nenhum serviço escolhido no filtro Executados.');
+        return;
+      }
+      ETYPA_EXEC.active = !ETYPA_EXEC.active;
+      applyEtypaExec();
+      showToast(ETYPA_EXEC.active ? `Filtro Executados ligado · ${ETYPA_EXEC.terms.length} serviço(s)` : 'Filtro Executados desligado · mostrando tudo');
+      return;
+    }
+    if(e.target.closest('[data-etypa-exec-config]')) openEtypaExec();
+  });
+  ov.addEventListener('click', e => { if(e.target === ov) closeEtypaExec(); });
+  ov.addEventListener('change', e => {
+    const sv = e.target.dataset && e.target.dataset.execSv;
+    if(sv === undefined) return;
+    etypaExecDraft = etypaExecDraft.filter(t => normaliseText(t) !== normaliseText(sv));
+    if(e.target.checked) etypaExecDraft.push(sv);
+    renderEtypaExecList();
+  });
+  document.getElementById('etypaExecSearch').addEventListener('input', renderEtypaExecList);
+  document.getElementById('btnEtypaExecAll').addEventListener('click', () => {
+    document.querySelectorAll('#etypaExecList [data-exec-sv]').forEach(cb => {
+      if(!etypaExecDraft.some(t => normaliseText(t) === normaliseText(cb.dataset.execSv))) etypaExecDraft.push(cb.dataset.execSv);
+    });
+    renderEtypaExecList();
+  });
+  document.getElementById('btnEtypaExecNone').addEventListener('click', () => { etypaExecDraft = []; renderEtypaExecList(); });
+  document.getElementById('btnEtypaExecCancel').addEventListener('click', closeEtypaExec);
+  document.getElementById('btnEtypaExecSave').addEventListener('click', () => {
+    ETYPA_EXEC.terms = etypaExecDraft.slice();
+    ETYPA_EXEC.active = ETYPA_EXEC.terms.length > 0;
+    closeEtypaExec();
+    applyEtypaExec();
+    showToast(ETYPA_EXEC.active ? `Filtro Executados ligado · ${ETYPA_EXEC.terms.length} serviço(s)` : 'Filtro Executados sem serviços');
+  });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeEtypaExec(); });
+  updateEtypaExecButtons();
 })();
 
 /* ---------------- navegação filtrada (estados clicáveis) ---------------- */
