@@ -662,6 +662,18 @@
   /* letras miúdas fora (avisos de importação viram notificação flutuante) */
   .page-sub, .panel-sub, .import-note, .footer-note, .kpi-sub, .region-count{ display:none !important; }
   .btn-folder.busy{ opacity:.7; pointer-events:none; }
+  /* ---------- rodapé: horários da base ---------- */
+  .foot-card{ background:#F7F8FA; border:1px solid #EEF0F3; border-radius:14px; padding:6px 12px; }
+  .foot-row{ display:flex; align-items:center; gap:9px; padding:8px 0; }
+  .foot-row + .foot-row{ border-top:1px dashed #E5E7EB; }
+  .foot-ico{ width:26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .foot-ico.up{ background:#ECFDF5; color:#059669; }
+  .foot-ico.dl{ background:#EFF6FF; color:#2563EB; }
+  body.theme-etypa .foot-ico.dl{ background:#FEF2F2; color:#DC2626; }
+  .foot-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .foot-label{ font-size:11px; color:#6B7280; font-weight:500; }
+  .foot-time{ font-size:14px; font-weight:700; color:#111827; font-variant-numeric:tabular-nums; line-height:1.3; }
+  .foot-time.empty{ font-size:12px; font-weight:500; color:#9CA3AF; }
   /* ---------- filtro Executados (Etypa) ---------- */
   .btn-etypa-exec{ border-color:#FECACA; color:#B91C1C; background:#FEF2F2; font-weight:700; }
   .btn-etypa-exec:hover{ background:#FEE2E2; }
@@ -811,9 +823,15 @@
     </nav>
 
     <div class="sidebar-foot">
-      <div class="status-pill">
-        <span class="dot"></span>
-        Base atualizada · <span id="footUpdate">—</span>
+      <div class="foot-card" id="footCard">
+        <div class="foot-row">
+          <span class="foot-ico up"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>
+          <span class="foot-txt"><span class="foot-label">Atualizado</span><span class="foot-time" id="footUpdate">—</span></span>
+        </div>
+        <div class="foot-row">
+          <span class="foot-ico dl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span>
+          <span class="foot-txt"><span class="foot-label">Relatório baixado</span><span class="foot-time" id="footFileTime">—</span></span>
+        </div>
       </div>
     </div>
   </aside>
@@ -1981,17 +1999,43 @@ if(persistedRows){
 }
 let DATA = applyAllExclusions(DATA_FULL);
 
-/* "Base atualizada" = data e hora da última vez que uma planilha foi importada */
+/* Rodapé: hora da última importação e hora em que o relatório (Excel) foi baixado.
+   O horário do download vem da data de modificação do arquivo importado. */
+function withFileTime(files, fn){
+  const times = (files || []).map(f => f && f.lastModified).filter(Boolean);
+  window.__importFileTime = times.length ? new Date(Math.max(...times)).toISOString() : null;
+  window.__importFileTimeMin = times.length ? new Date(Math.min(...times)).toISOString() : null;
+  try{ return fn(); } finally { window.__importFileTime = null; window.__importFileTimeMin = null; }
+}
+function fmtFootTime(iso){
+  const d = iso ? new Date(iso) : null;
+  if(!d || isNaN(d)) return '';
+  const hm = d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  const today = new Date(); const y = new Date(); y.setDate(today.getDate() - 1);
+  if(d.toDateString() === today.toDateString()) return hm;
+  if(d.toDateString() === y.toDateString()) return `ontem, ${hm}`;
+  return `${d.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})}, ${hm}`;
+}
 function updateFootClock(){
-  const el = document.getElementById('footUpdate');
-  if(!el) return;
-  const when = importMeta && importMeta.importedAt ? new Date(importMeta.importedAt) : null;
-  if(when && !isNaN(when)){
-    el.textContent = when.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-    el.title = importMeta.fileName ? `Última importação: ${importMeta.fileName}` : '';
-  } else {
-    el.textContent = 'nenhuma planilha importada';
-    el.title = '';
+  const up = document.getElementById('footUpdate'), dl = document.getElementById('footFileTime');
+  if(!up || !dl) return;
+  let etypa = false;
+  try{ etypa = String(activeTab).startsWith('etypa'); }catch(err){}
+  let meta = importMeta;
+  try{ if(etypa) meta = etypaMeta; }catch(err){}
+  meta = meta || {};
+  const set = (el, iso, emptyText, title) => {
+    const t = fmtFootTime(iso);
+    el.textContent = t || emptyText;
+    el.classList.toggle('empty', !t);
+    el.title = t ? `${new Date(iso).toLocaleString('pt-BR')}${title ? ' · ' + title : ''}` : '';
+  };
+  set(up, meta.importedAt, 'sem importação', meta.fileName ? `Importado: ${meta.fileName}` : '');
+  set(dl, meta.fileTime, '—', meta.fileName || '');
+  // planilhas baixadas em horários diferentes (mais de 30 min): mostra da mais antiga à mais nova
+  if(meta.fileTime && meta.fileTimeMin && (new Date(meta.fileTime) - new Date(meta.fileTimeMin)) >= 30*60000){
+    dl.textContent = `${fmtFootTime(meta.fileTimeMin)} – ${fmtFootTime(meta.fileTime)}`;
+    dl.title = `Mais antiga: ${new Date(meta.fileTimeMin).toLocaleString('pt-BR')} · mais nova: ${new Date(meta.fileTime).toLocaleString('pt-BR')}`;
   }
 }
 updateFootClock();
@@ -2688,7 +2732,7 @@ function updateImportedData(rows, fileName){
   tableFilters = {regiao:'', status:'', situacao:'', servico:'', q:''};
   document.getElementById('tableSearch').value = '';
   document.getElementById('globalSearch').value = '';
-  importMeta = {fileName, importedAt: new Date().toISOString()};
+  importMeta = {fileName, importedAt: new Date().toISOString(), fileTime: window.__importFileTime || null, fileTimeMin: window.__importFileTimeMin || null};
   saveImportMeta();
   initTableFilters();
   updateFootClock();
@@ -2792,8 +2836,8 @@ document.getElementById('fileImport').addEventListener('change', event => {
     Promise.all([Promise.all(mainFiles.map(readOneFile)), Promise.all(etypaFiles.map(readOneFile))])
       .then(([mainPer, etypaPer]) => {
         const label = arr => arr.length > 1 ? `${arr.length} planilhas` : arr[0].name;
-        if(etypaFiles.length) updateEtypaData(etypaPer.flat(), label(etypaFiles));
-        if(mainFiles.length) updateImportedData(mainPer.flat(), label(mainFiles));
+        if(etypaFiles.length) withFileTime(etypaFiles, () => updateEtypaData(etypaPer.flat(), label(etypaFiles)));
+        if(mainFiles.length) withFileTime(mainFiles, () => updateImportedData(mainPer.flat(), label(mainFiles)));
         if(etypaFiles.length){
           const msg = document.getElementById('importMessage');
           const etypaNote = `${etypaFiles.map(f=>f.name).join(', ')} → base Etypa (${ETYPA_FULL.length} OS).`;
@@ -3257,6 +3301,7 @@ function switchTab(tab){
   const names = {overview:'Visão Geral', ordens:'Ordens de Serviço', equipes:'Equipes', atraso:'Em Atraso', historico:'Histórico', admin:'Administração', urgente:'OS Urgente', etypa:'Etypa · Visão Geral', etypaordens:'Etypa · Ordens de Serviço', etypaatraso:'Etypa · OS em Atraso', config:'Configurações'};
   const isEtypaTab = String(tab).startsWith('etypa');
   document.body.classList.toggle('theme-etypa', isEtypaTab);
+  setTimeout(() => { try{ updateFootClock(); }catch(err){} }, 0);
   const brandEl = document.getElementById('brandName');
   if(brandEl) brandEl.innerHTML = isEtypaTab ? 'ETY<span>PA</span>' : 'Primariza<span>ção</span>';
   setTimeout(updatePrimarizationIndicators, 0);
@@ -4003,7 +4048,8 @@ function updateEtypaData(rows, fileName){
   if(!rows.length) throw new Error('A planilha não possui linhas válidas.');
   rows = dedupeRawRows(rows);
   ETYPA_FULL = mapImportedRows(rows);
-  etypaMeta = {fileName, importedAt: new Date().toISOString()};
+  etypaMeta = {fileName, importedAt: new Date().toISOString(), fileTime: window.__importFileTime || null, fileTimeMin: window.__importFileTimeMin || null};
+  try{ updateFootClock(); }catch(err){}
   etypaFilters = {regiao:'', status:'', servico:'', situacao:'', q:''};
   const searchEl = document.getElementById('etypaSearch');
   if(searchEl) searchEl.value = '';
@@ -4035,7 +4081,7 @@ function bindEtypaControls(){
         Promise.all(files.slice().sort((a,b) => b.lastModified - a.lastModified).map(readOneFile))
           .then(rowsPerFile => {
             const allRows = rowsPerFile.flat();
-            updateEtypaData(allRows, files.length > 1 ? `${files.length} planilhas` : files[0].name);
+            withFileTime(files, () => updateEtypaData(allRows, files.length > 1 ? `${files.length} planilhas` : files[0].name));
           })
           .catch(error => { if(msg) msg.textContent = `Não foi possível importar: ${error.message}`; })
           .finally(() => { event.target.value = ''; });
@@ -4335,7 +4381,7 @@ async function folderImport(){
       const perFile = await Promise.all(gFiles.map(f => readOneFile(f).catch(err => { throw new Error(`${f.name}: ${err.message}`); })));
       const rows = perFile.flat();
       if(!rows.length) throw new Error(`Planilha vazia: ${gFiles.map(f=>f.name).join(', ')}`);
-      autoApplyRows(rows, gFiles.map(f=>f.name).join(', '), target);
+      withFileTime(gFiles, () => autoApplyRows(rows, gFiles.map(f=>f.name).join(', '), target));
       done.push(`${target === 'etypa' ? 'Etypa' : 'Principal'}: ${rows.length} OS`);
     }
     autoCfg.lastRun = new Date().toISOString(); autoCfg.lastOk = true;
