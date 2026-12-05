@@ -3343,6 +3343,14 @@ function zipStore(files){
   e.setUint32(12,cdSize,true); e.setUint32(16,offset,true);
   return new Blob([...chunks, ...central, new Uint8Array(e.buffer)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
+/* Unidade executante (sigla): "OCMI - DIV MANUT SERV OPER IPIRANGA" -> "OCMI" */
+function unidadeSigla(r){
+  const u = String((r && r.unidade) || '').trim();
+  if(!u || u === 'NaN') return '—';
+  const m = u.toUpperCase().match(/\bOC[A-Z]{1,4}\b/);
+  if(m) return m[0];
+  return u.split(/\s+-\s+/)[0].trim() || u;
+}
 function buildStyledXlsx(rows, opts){
   const theme = opts.theme || '1D4ED8', themeSoft = opts.themeSoft || 'EFF6FF';
   // fontes: 0 normal | 1 título | 2 subtítulo | 3 cabeçalho | 4 atraso | 5 <24h | 6 no prazo | 7 sem prazo | 8 resumo
@@ -3371,8 +3379,8 @@ function buildStyledXlsx(rows, opts){
     xfs.push(`<xf numFmtId="0" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"${h?` horizontal="${h}"`:''}${wrap?' wrapText="1"':''}/></xf>`);
     return xfMap[key] = xfs.length-1;
   };
-  const headers = ['Nº OS','Situação','Tempo restante','Prazo de execução','Serviço','Status','Região','Equipe','Endereço','Bairro','Município'];
-  const widths  = [14, 15, 24, 18, 40, 15, 15, 32, 42, 22, 15];
+  const headers = ['Nº OS','Situação','Tempo restante','Prazo de execução','Serviço','Status','Unidade executante','Região','Equipe','Endereço','Bairro','Município'];
+  const widths  = [14, 15, 24, 18, 40, 15, 13, 15, 32, 42, 22, 15];
   const nCols = headers.length, last = colLetter(nCols-1);
   const counts = {atraso:0,'24h':0,ok:0,semprazo:0};
   const prepared = rows.map(r => { const cat = parseResidual(null, r.prazoExecucao).cat; counts[cat]++; return {r, cat}; });
@@ -3401,7 +3409,7 @@ function buildStyledXlsx(rows, opts){
     const vals = [
       [String(r.os), center], [SIT_TEXT[cat], sit], [computeRemaining(r.prazoExecucao)?.label || 'Sem prazo definido', sitLeft],
       [r.prazoExecucao ? fmtDateFull(r.prazoExecucao) : '—', center], [r.servico || '', normal], [statusLabel(r.status), center],
-      [titleCase(String(r.regiao||'')), normal], [titleCase(String(r.equipe||'').replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim()), normal],
+      [unidadeSigla(r), st(8, fill, 1, 'center')], [titleCase(String(r.regiao||'')), normal], [titleCase(String(r.equipe||'').replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim()), normal],
       [`${r.endereco||''}${r.numero ? ', '+r.numero : ''}${r.complemento ? ' '+r.complemento : ''}`, normal], [r.bairro || '', normal], [r.municipio || '', normal],
     ];
     out.push(`<row r="${rowNum}" ht="18" customHeight="1">${vals.map(([v,s],i)=>cell(colLetter(i)+rowNum, v, s)).join('')}</row>`);
@@ -3475,7 +3483,7 @@ function exportRows(rows, filename, opts){
   }catch(err){
     console.error('Falha ao gerar Excel, exportando CSV', err);
     downloadCSV(sorted.map(r => ({'Número OS': r.os, 'Situação': SIT_TEXT[parseResidual(null, r.prazoExecucao).cat], 'Tempo Restante': computeRemaining(r.prazoExecucao)?.label || 'Sem prazo definido',
-      'Prazo de Execução': fmtDateFull(r.prazoExecucao), 'Serviço': r.servico, 'Status': statusLabel(r.status), 'Região': titleCase(String(r.regiao||'')),
+      'Prazo de Execução': fmtDateFull(r.prazoExecucao), 'Serviço': r.servico, 'Status': statusLabel(r.status), 'Unidade executante': unidadeSigla(r), 'Região': titleCase(String(r.regiao||'')),
       'Equipe': r.equipe, 'Endereço': r.endereco, 'Número': r.numero, 'Bairro': r.bairro})), filename.replace(/\.xlsx$/i,'.csv'));
   }
 }
