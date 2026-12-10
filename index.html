@@ -663,20 +663,28 @@
   .page-sub, .panel-sub, .import-note, .footer-note, .kpi-sub, .region-count{ display:none !important; }
   .btn-folder.busy{ opacity:.7; pointer-events:none; }
   /* ---------- responsável ---------- */
-  .resp-tag{ display:inline-block; margin-top:3px; font-size:11px; font-weight:600; color:#4B5563; background:#F3F4F6; border-radius:999px; padding:1px 8px; white-space:nowrap; }
+  .resp-tag{ display:inline-block; font-size:12px; font-weight:600; color:#374151; background:#F3F4F6; border-radius:999px; padding:3px 10px; white-space:nowrap; }
   /* ---------- pendências ---------- */
-  .pend-modal{ max-width:640px; }
-  .pend-opts{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:12px; }
+  .pend-modal{ max-width:720px; padding:0; overflow:hidden; }
+  .pend-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:22px 26px 16px; border-bottom:1px solid #EEF0F3; }
+  .pend-head h3{ margin:0; font-size:17px; }
+  .pend-meta{ font-size:12px; color:#6B7280; margin-top:4px; }
   .seg{ display:inline-flex; background:var(--gray-100); border-radius:10px; padding:3px; gap:2px; }
   .seg button{ border:none; background:none; font:inherit; font-size:12.5px; font-weight:600; color:var(--gray-700); padding:6px 12px; border-radius:8px; cursor:pointer; }
   .seg button.active{ background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(16,24,40,.12); }
-  .pend-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; max-height:300px; overflow-y:auto; padding:2px; }
-  .pend-card{ border:1px solid #EEF0F3; border-radius:12px; padding:12px 14px; background:#fff; }
-  .pend-card h4{ margin:0 0 8px; font-size:13.5px; font-weight:700; }
-  .pend-line{ display:flex; justify-content:space-between; font-size:12.5px; color:#4B5563; padding:2px 0; }
-  .pend-line b{ color:var(--ink); }
-  .pend-line.bad b{ color:var(--red); } .pend-line.warn b{ color:var(--amber); }
-  .pend-text{ width:100%; height:150px; margin-top:12px; font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; border:1px solid var(--gray-200); border-radius:10px; padding:10px 12px; resize:vertical; color:#374151; background:#FAFAFB; }
+  .pend-body{ padding:16px 26px 4px; max-height:52vh; overflow-y:auto; }
+  .pend-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .pend-table th{ text-align:right; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#6B7280; padding:8px 10px; border-bottom:1px solid #E5E7EB; background:none; border-radius:0 !important; }
+  .pend-table th:first-child, .pend-table td:first-child{ text-align:left; }
+  .pend-table td{ text-align:right; padding:9px 10px; border-bottom:1px solid #F3F4F6; font-variant-numeric:tabular-nums; }
+  .pend-table tr:hover{ background:none; }
+  .pend-table tr.atc td{ font-weight:700; color:#111827; border-top:1px solid #E5E7EB; }
+  .pend-table tr.atc td:first-child span{ font-weight:500; color:#6B7280; margin-left:6px; }
+  .pend-table tr.resp td{ font-size:12px; color:#6B7280; padding-top:5px; padding-bottom:5px; border-bottom:none; }
+  .pend-table tr.resp td:first-child{ padding-left:24px; }
+  .pend-table tr.total td{ font-weight:800; color:#111827; border-top:2px solid #111827; border-bottom:none; }
+  .pend-table .n-bad{ color:#B91C1C; } .pend-table .n-warn{ color:#B45309; }
+  .pend-foot{ display:flex; gap:10px; padding:16px 26px 20px; border-top:1px solid #EEF0F3; background:#FAFAFB; }
   /* ---------- rodapé: horários da base ---------- */
   .foot-card{ background:#F7F8FA; border:1px solid #EEF0F3; border-radius:14px; padding:6px 12px; }
   .foot-row{ display:flex; align-items:center; gap:9px; padding:8px 0; }
@@ -1627,18 +1635,17 @@
 <!-- ===================== PENDÊNCIAS ===================== -->
 <div class="form-modal-overlay" id="pendOverlay">
   <div class="form-modal pend-modal">
-    <h3 id="pendTitle">Pendências</h3>
-    <div class="pend-opts">
+    <div class="pend-head">
+      <div><h3 id="pendTitle">Pendências por ATC</h3><div class="pend-meta" id="pendMeta"></div></div>
       <div class="seg" id="pendBaseSeg"><button type="button" data-base="main">Primarização</button><button type="button" data-base="etypa">Etypa</button></div>
-      <div class="seg" id="pendGroupSeg"><button type="button" data-group="regiao">Por região</button><button type="button" data-group="resp">Por responsável</button></div>
     </div>
-    <div class="pend-grid" id="pendGrid"></div>
-    <textarea class="pend-text" id="pendText" readonly></textarea>
-    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+    <div class="pend-body"><table class="pend-table" id="pendTable"></table></div>
+    <div class="pend-foot">
       <button class="btn btn-primary" id="btnPendCopy" type="button">Copiar texto</button>
       <button class="btn" id="btnPendPdf" type="button">Gerar PDF</button>
       <button class="btn" id="btnPendClose" type="button" style="margin-left:auto;">Fechar</button>
     </div>
+    <textarea id="pendText" readonly style="position:absolute;left:-9999px;top:0;width:1px;height:1px;"></textarea>
   </div>
 </div>
 
@@ -3003,7 +3010,9 @@ function clearTableFilters(){
 
 function renderTableHead(){
   const thead = document.getElementById('tableHead');
-  thead.innerHTML = COLUMNS.map(c => `
+  const cols = [];
+  COLUMNS.forEach(c => { cols.push(c); if(c.key === 'regiao') cols.push({key:'responsavel', label:'Responsável'}); });
+  thead.innerHTML = cols.map(c => `
     <th data-key="${c.key}">${c.label}${sortKey===c.key ? `<span class="sort-arrow">${sortDir==='asc'?'▲':'▼'}</span>` : ''}</th>
   `).join('');
   thead.querySelectorAll('th').forEach(th => {
@@ -3020,6 +3029,7 @@ function renderTable(){
   refreshSituacaoNow();
   renderTableHead();
   let rows = filteredRows();
+  rows.forEach(r => { r.responsavel = responsavelOf(r); });
   rows.sort((a,b) => {
     let va = a[sortKey], vb = b[sortKey];
     if(['prazoExecucao','dataInsercao','dataCompetencia'].includes(sortKey)){
@@ -3051,7 +3061,8 @@ function renderTable(){
         <div class="addr-main">${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''}</div>
         <div class="addr-sub">${escapeHtml(r.bairro)}</div>
       </td>
-      <td>${regiaoCell(r)}</td>
+      <td>${titleCase(r.regiao)}</td>
+      <td><span class="resp-tag">${escapeHtml(r.responsavel || responsavelOf(r))}</span></td>
       <td>${escapeHtml(titleCase(r.equipe.replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim()))}${own?' <span class="badge badge-own-team">✅ Equipe Própria</span>':''}</td>
       <td><span class="badge ${statusBadgeClass(r.status)}">${r.status}</span></td>
       ${prazoCellHtml(r)}
@@ -3240,7 +3251,7 @@ function renderLateTable(){
       <td class="mono">${r.os}</td>
       <td>${escapeHtml(r.servico)}</td>
       <td><div class="addr-main">${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''}</div><div class="addr-sub">${escapeHtml(r.bairro)}</div></td>
-      <td>${regiaoCell(r)}</td>
+      <td>${titleCase(String(r.regiao||''))}</td>
       <td>${escapeHtml(titleCase(r.equipe.replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim()))}</td>
       <td><span class="badge ${statusBadgeClass(r.status)}">${r.status}</span></td>
       ${prazoCellHtml(r)}
@@ -3755,7 +3766,7 @@ function renderUrgentTable(){
         <div class="addr-main">${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''}</div>
         <div class="addr-sub">${escapeHtml(r.bairro)}</div>
       </td>
-      <td>${regiaoCell(r)}</td>
+      <td>${titleCase(String(r.regiao||''))}</td>
       <td>${escapeHtml(titleCase(String(r.equipe).replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim()))}</td>
       <td><span class="badge ${statusBadgeClass(r.status)}">${r.status}</span></td>
       ${prazoCellHtml(r)}
@@ -4045,7 +4056,7 @@ function renderEtypaTable(){
         <div class="addr-main">${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''}</div>
         <div class="addr-sub">${escapeHtml(r.bairro)}</div>
       </td>
-      <td>${regiaoCell(r)}</td>
+      <td>${titleCase(String(r.regiao||''))}</td>
       <td>${escapeHtml(titleCase(String(r.equipe)))}</td>
       <td><span class="badge ${statusBadgeClass(r.status)}">${r.status}</span></td>
       ${prazoCellHtml(r)}
@@ -4102,7 +4113,7 @@ function renderEtypaLate(){
       <td class="mono">${r.os}</td>
       <td>${escapeHtml(r.servico)}</td>
       <td><div class="addr-main">${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''}</div><div class="addr-sub">${escapeHtml(r.bairro)}</div></td>
-      <td>${regiaoCell(r)}</td>
+      <td>${titleCase(String(r.regiao||''))}</td>
       <td>${escapeHtml(titleCase(String(r.equipe||'')))}</td>
       <td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
       ${prazoCellHtml(r)}
@@ -4596,57 +4607,97 @@ function applyEtypaExec(){
 })();
 
 /* ---------------- Pendências: copiar texto / PDF ---------------- */
-let pendBase = 'main', pendGroup = 'regiao';
+let pendBase = 'main';
+const ATC_ORDEM = [915, 917, 919, 947, 72];
 function pendRows(){
   const rows = pendBase === 'etypa' ? etypaRows() : DATA;
   rows.forEach(r => { r.situacao = parseResidual(null, r.prazoExecucao).cat; });
   return rows;
 }
+function atcNome(rows){
+  const regs = [...new Set(rows.map(r => String(r.regiao || '').trim()).filter(x => x && !/^n[aã]o informad/i.test(x)))];
+  if(regs.length === 1) return titleCase(regs[0]);
+  const txt = rows.map(r => String(r.atc || '')).find(t => /\D{3,}/.test(t)) || '';
+  const nome = txt.replace(/^\s*\d+\s*-?\s*/, '').replace(/^ATC\s+/i, '').trim();
+  if(nome) return titleCase(nome);
+  const reg = rows.map(r => r.regiao).find(Boolean);
+  return reg ? titleCase(String(reg)) : '';
+}
+/* regra do responsável em texto curto, ex.: "setores 1–39" / "demais setores" */
+function respRegraTexto(atc, nome){
+  const rules = RESPONSAVEIS.filter(r => r.atc === atc);
+  if(rules.length < 2) return '';
+  const rule = rules.find(r => r.nome === nome && r.setorDe != null);
+  return rule ? `setores ${rule.setorDe}–${rule.setorAte}` : 'demais setores';
+}
 function pendGroups(){
   const rows = pendRows();
-  const keyOf = pendGroup === 'resp' ? (r => responsavelOf(r)) : (r => titleCase(String(r.regiao || 'Sem região')));
   const map = new Map();
   rows.forEach(r => {
-    const key = keyOf(r);
+    const atc = atcCode(r);
+    const key = atc == null ? 'sem' : atc;
     if(!map.has(key)) map.set(key, []);
     map.get(key).push(r);
   });
-  let keys = [...map.keys()];
-  if(pendGroup === 'resp'){
-    const order = [...new Set([...RESPONSAVEIS.map(x => x.nome), 'Sem responsável'])];
-    keys.sort((a,b) => order.indexOf(a) - order.indexOf(b));
-  } else keys.sort((a,b) => a.localeCompare(b,'pt-BR'));
-  const groups = keys.map(k => ({nome:k, k: computeKpis(map.get(k))}));
+  const keys = [...map.keys()].sort((a,b) => {
+    const ia = ATC_ORDEM.indexOf(a), ib = ATC_ORDEM.indexOf(b);
+    if(a === 'sem') return 1; if(b === 'sem') return -1;
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a - b;
+  });
+  const groups = keys.map(key => {
+    const list = map.get(key);
+    const byResp = new Map();
+    list.forEach(r => { const n = responsavelOf(r); if(!byResp.has(n)) byResp.set(n, []); byResp.get(n).push(r); });
+    const resps = [...byResp.entries()].map(([nome, rr]) => ({nome, k: computeKpis(rr), regra: key === 'sem' ? '' : respRegraTexto(key, nome)}));
+    return {atc: key, label: key === 'sem' ? 'Sem ATC' : `ATC ${key}`, nome: key === 'sem' ? '' : atcNome(list), k: computeKpis(list), resps};
+  });
   return {groups, total: computeKpis(rows)};
 }
 function pendStamp(){
   const meta = pendBase === 'etypa' ? etypaMeta : importMeta;
   const now = new Date();
-  const data = now.toLocaleDateString('pt-BR');
-  const hora = now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
-  const baixado = meta && meta.fileTime ? fmtFootTime(meta.fileTime) : '';
-  return {data, hora, baixado};
+  return {
+    data: now.toLocaleDateString('pt-BR'),
+    hora: now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}),
+    baixado: meta && meta.fileTime ? fmtFootTime(meta.fileTime) : ''
+  };
 }
 function pendTexto(){
   const {groups, total} = pendGroups();
   const st = pendStamp();
-  const titulo = pendBase === 'etypa' ? 'Pendências Etypa' : 'Pendências Relig/Restab';
-  const linhas = [`*${titulo}* — ${st.data} ${st.hora}${st.baixado ? ` (relatório das ${st.baixado})` : ''}`, ''];
-  const bloco = (nome, k) => [`*${nome}*`, `${k.plannable} planejáveis`, `${k.despachada} despachadas`, `${k.atraso} atrasos`, `${k.h24} em 24h`, ''];
-  groups.forEach(g => linhas.push(...bloco(g.nome, g.k)));
-  linhas.push(...bloco('Total', total));
-  return linhas.join('\n').trim();
+  const titulo = pendBase === 'etypa' ? 'PENDÊNCIAS ETYPA' : 'PENDÊNCIAS RELIG/RESTAB';
+  const L = [`*${titulo}*`, `${st.data} · ${st.hora}${st.baixado ? ` (relatório das ${st.baixado})` : ''}`, ''];
+  const nums = k => [`${k.plannable} planejáveis`, `${k.despachada} despachadas`, `${k.atraso} atrasos`, `${k.h24} em 24h`];
+  groups.forEach(g => {
+    L.push(`*${g.label}${g.nome ? ' · ' + g.nome : ''}*`, ...nums(g.k));
+    const rs = g.resps.filter(r => r.nome !== 'Sem responsável');
+    if(rs.length === 1) L.push(`Responsável: ${rs[0].nome}`);
+    else if(rs.length > 1){
+      L.push('Responsáveis:');
+      rs.forEach(r => L.push(`• ${r.nome}${r.regra ? ` (${r.regra})` : ''}: ${r.k.atraso} atrasos, ${r.k.h24} em 24h`));
+    }
+    L.push('');
+  });
+  L.push('*TOTAL*', ...nums(total));
+  return L.join('\n');
+}
+function pendRowsHtml(groups, total){
+  const cell = (v, cls) => `<td class="${v && cls ? cls : ''}">${v}</td>`;
+  const nums = k => `${cell(k.plannable)}${cell(k.despachada)}${cell(k.atraso,'n-bad')}${cell(k.h24,'n-warn')}${cell(k.total)}`;
+  let html = '<thead><tr><th>ATC / responsável</th><th>Planejáveis</th><th>Despachadas</th><th>Atrasos</th><th>Em 24h</th><th>Total</th></tr></thead><tbody>';
+  groups.forEach(g => {
+    html += `<tr class="atc"><td>${escapeHtml(g.label)}${g.nome ? `<span>${escapeHtml(g.nome)}</span>` : ''}</td>${nums(g.k)}</tr>`;
+    g.resps.forEach(r => { html += `<tr class="resp"><td>↳ ${escapeHtml(r.nome)}${r.regra ? ` · ${escapeHtml(r.regra)}` : ''}</td>${nums(r.k)}</tr>`; });
+  });
+  html += `<tr class="total"><td>Total</td>${nums(total)}</tr></tbody>`;
+  return html;
 }
 function renderPendencias(){
   const {groups, total} = pendGroups();
+  const st = pendStamp();
   document.querySelectorAll('#pendBaseSeg button').forEach(b => b.classList.toggle('active', b.dataset.base === pendBase));
-  document.querySelectorAll('#pendGroupSeg button').forEach(b => b.classList.toggle('active', b.dataset.group === pendGroup));
-  const card = (nome, k) => `<div class="pend-card"><h4>${escapeHtml(nome)}</h4>
-    <div class="pend-line"><span>Planejáveis</span><b>${k.plannable}</b></div>
-    <div class="pend-line"><span>Despachadas</span><b>${k.despachada}</b></div>
-    <div class="pend-line ${k.atraso ? 'bad' : ''}"><span>Atrasos</span><b>${k.atraso}</b></div>
-    <div class="pend-line ${k.h24 ? 'warn' : ''}"><span>Em 24h</span><b>${k.h24}</b></div></div>`;
-  document.getElementById('pendGrid').innerHTML = groups.map(g => card(g.nome, g.k)).join('') + card('Total', total);
+  document.getElementById('pendMeta').textContent = `${pendBase === 'etypa' ? 'Etypa' : 'Primarização'} · ${st.data} às ${st.hora}${st.baixado ? ` · relatório das ${st.baixado}` : ''}`;
+  document.getElementById('pendTable').innerHTML = pendRowsHtml(groups, total);
   document.getElementById('pendText').value = pendTexto();
 }
 function openPendencias(base){
@@ -4658,51 +4709,43 @@ function pendPdf(){
   const {groups, total} = pendGroups();
   const st = pendStamp();
   const etypa = pendBase === 'etypa';
-  const cor = etypa ? '#DC2626' : '#2563EB';
-  const titulo = etypa ? 'Pendências · Etypa' : 'Pendências · Relig/Restab';
-  const tot = Math.max(1, ...groups.map(g => g.k.total));
-  const metric = (label, val, c) => `<div class="m"><div class="mv" style="color:${c}">${val}</div><div class="ml">${label}</div></div>`;
-  const cardHtml = (g, isTotal) => {
-    const k = g.k, n = Math.max(1, k.total);
-    const seg = (v, c) => v ? `<i style="flex:${v};background:${c}"></i>` : '';
-    return `<div class="card ${isTotal ? 'total' : ''}">
-      <div class="ch"><div class="cn">${escapeHtml(g.nome)}</div><div class="ct">${k.total} OS</div></div>
-      <div class="ms">${metric('Planejáveis', k.plannable, '#D97706')}${metric('Despachadas', k.despachada, '#16A34A')}${metric('Atrasos', k.atraso, '#DC2626')}${metric('Em 24h', k.h24, '#EA580C')}</div>
-      <div class="bar">${seg(k.atraso,'#EF4444')}${seg(k.h24,'#F59E0B')}${seg(Math.max(0, k.total - k.atraso - k.h24),'#CBD5E1')}</div>
-    </div>`;
-  };
-  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${titulo} ${st.data.replace(/\//g,'-')} ${st.hora.replace(':','h')}</title>
+  const acc = etypa ? '#B91C1C' : '#1E3A8A';
+  const base = etypa ? 'Etypa' : 'Primarização · Religação e Restabelecimento';
+  const fig = (v, label, cls) => `<div class="fig"><div class="fv ${cls || ''}">${v}</div><div class="fl">${label}</div></div>`;
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pendências ${etypa ? 'Etypa' : 'Relig-Restab'} ${st.data.replace(/\//g,'-')} ${st.hora.replace(':','h')}</title>
   <style>
-    @page{ size:A4; margin:14mm; }
+    @page{ size:A4; margin:16mm 15mm 16mm; }
     *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    body{ font-family:Inter,Segoe UI,Arial,sans-serif; color:#111827; margin:0; }
-    .head{ background:${cor}; color:#fff; border-radius:14px; padding:18px 22px; display:flex; justify-content:space-between; align-items:flex-end; }
-    .head h1{ margin:0; font-size:22px; } .head .sub{ font-size:12px; opacity:.85; margin-top:4px; }
-    .head .when{ text-align:right; font-size:12px; } .head .when b{ font-size:18px; display:block; }
-    .kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0 16px; }
-    .kpi{ border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px; }
-    .kpi .v{ font-size:26px; font-weight:800; } .kpi .l{ font-size:11px; color:#6B7280; text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
-    .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
-    .card{ border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px; break-inside:avoid; }
-    .card.total{ grid-column:1 / -1; background:#F9FAFB; }
-    .ch{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
-    .cn{ font-size:15px; font-weight:800; } .ct{ font-size:12px; color:#6B7280; font-weight:600; }
-    .ms{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-    .mv{ font-size:22px; font-weight:800; line-height:1; } .ml{ font-size:10.5px; color:#6B7280; margin-top:3px; font-weight:600; }
-    .bar{ display:flex; gap:2px; height:7px; border-radius:99px; overflow:hidden; background:#F3F4F6; margin-top:10px; }
-    .bar i{ display:block; }
-    .leg{ display:flex; gap:14px; font-size:11px; color:#6B7280; margin-top:12px; } .leg i{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+    body{ font-family:"Segoe UI",Inter,Arial,sans-serif; color:#111827; margin:0; font-size:11.5px; }
+    .top{ display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:10px; border-bottom:2.5px solid ${acc}; }
+    .eyebrow{ font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:${acc}; }
+    h1{ margin:3px 0 0; font-size:21px; font-weight:700; letter-spacing:-.01em; }
+    .meta{ text-align:right; font-size:10.5px; color:#4B5563; line-height:1.6; }
+    .meta b{ color:#111827; }
+    .figs{ display:grid; grid-template-columns:repeat(4,1fr); margin:16px 0 18px; border:1px solid #E5E7EB; border-radius:6px; }
+    .fig{ padding:11px 14px; } .fig + .fig{ border-left:1px solid #E5E7EB; }
+    .fv{ font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; } .fv.bad{ color:#B91C1C; } .fv.warn{ color:#B45309; }
+    .fl{ font-size:9.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#6B7280; margin-top:2px; }
+    table{ width:100%; border-collapse:collapse; }
+    th{ font-size:9.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#4B5563; text-align:right; padding:7px 10px; background:#F3F4F6; border-bottom:1px solid #D1D5DB; }
+    th:first-child, td:first-child{ text-align:left; }
+    td{ text-align:right; padding:7px 10px; font-variant-numeric:tabular-nums; }
+    tr.atc td{ font-weight:700; border-top:1px solid #E5E7EB; padding-top:9px; }
+    tr.atc td:first-child span{ font-weight:400; color:#6B7280; margin-left:6px; }
+    tr.resp td{ color:#4B5563; font-size:10.5px; padding-top:3px; padding-bottom:3px; }
+    tr.resp td:first-child{ padding-left:22px; }
+    tr.atc + tr.resp td{ padding-top:2px; }
+    tr.total td{ font-weight:800; border-top:2px solid #111827; padding-top:9px; }
+    .n-bad{ color:#B91C1C; } .n-warn{ color:#B45309; }
+    .foot{ margin-top:18px; padding-top:8px; border-top:1px solid #E5E7EB; font-size:9.5px; color:#9CA3AF; display:flex; justify-content:space-between; }
   </style></head><body>
-    <div class="head"><div><h1>${titulo}</h1><div class="sub">${pendGroup === 'resp' ? 'Por responsável' : 'Por região'}${st.baixado ? ' · relatório baixado às ' + st.baixado : ''}</div></div>
-      <div class="when"><b>${st.hora}</b>${st.data}</div></div>
-    <div class="kpis">
-      <div class="kpi"><div class="v" style="color:#D97706">${total.plannable}</div><div class="l">Planejáveis</div></div>
-      <div class="kpi"><div class="v" style="color:#16A34A">${total.despachada}</div><div class="l">Despachadas</div></div>
-      <div class="kpi"><div class="v" style="color:#DC2626">${total.atraso}</div><div class="l">Atrasos</div></div>
-      <div class="kpi"><div class="v" style="color:#EA580C">${total.h24}</div><div class="l">Em 24h</div></div>
+    <div class="top">
+      <div><div class="eyebrow">${base}</div><h1>Relatório de pendências por ATC</h1></div>
+      <div class="meta"><b>${st.data}</b> às <b>${st.hora}</b>${st.baixado ? `<br>Relatório base baixado às ${st.baixado}` : ''}</div>
     </div>
-    <div class="grid">${groups.map(g => cardHtml(g)).join('')}${cardHtml({nome:'Total', k: total}, true)}</div>
-    <div class="leg"><span><i style="background:#EF4444"></i>Em atraso</span><span><i style="background:#F59E0B"></i>Vence em 24h</span><span><i style="background:#CBD5E1"></i>Demais</span></div>
+    <div class="figs">${fig(total.plannable,'Planejáveis')}${fig(total.despachada,'Despachadas')}${fig(total.atraso,'Em atraso', total.atraso ? 'bad' : '')}${fig(total.h24,'Vencem em 24h', total.h24 ? 'warn' : '')}</div>
+    <table>${pendRowsHtml(groups, total)}</table>
+    <div class="foot"><span>Painel Relig/Restab · ${total.total} OS consideradas</span><span>Gerado em ${st.data} ${st.hora}</span></div>
   </body></html>`;
   let frame = document.getElementById('pendPrintFrame');
   if(frame) frame.remove();
@@ -4721,13 +4764,12 @@ function pendPdf(){
   ov.addEventListener('click', e => {
     if(e.target === ov) return ov.classList.remove('show');
     const bb = e.target.closest('#pendBaseSeg [data-base]'); if(bb){ pendBase = bb.dataset.base; renderPendencias(); }
-    const gb = e.target.closest('#pendGroupSeg [data-group]'); if(gb){ pendGroup = gb.dataset.group; renderPendencias(); }
   });
   document.getElementById('btnPendClose').addEventListener('click', () => ov.classList.remove('show'));
   document.getElementById('btnPendCopy').addEventListener('click', async () => {
     const txt = pendTexto();
     try{ await navigator.clipboard.writeText(txt); showToast('Pendências copiadas — é só colar no grupo'); }
-    catch(err){ const ta = document.getElementById('pendText'); ta.focus(); ta.select(); try{ document.execCommand('copy'); showToast('Pendências copiadas — é só colar no grupo'); }catch(e2){ showToast('Selecione o texto e copie com Ctrl+C'); } }
+    catch(err){ const ta = document.getElementById('pendText'); ta.value = txt; ta.focus(); ta.select(); try{ document.execCommand('copy'); showToast('Pendências copiadas — é só colar no grupo'); }catch(e2){ showToast('Não foi possível copiar automaticamente'); } }
   });
   document.getElementById('btnPendPdf').addEventListener('click', pendPdf);
   document.addEventListener('keydown', e => { if(e.key === 'Escape') ov.classList.remove('show'); });
