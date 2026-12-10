@@ -674,16 +674,30 @@
   .seg button.active{ background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(16,24,40,.12); }
   .pend-body{ padding:16px 26px 4px; max-height:52vh; overflow-y:auto; }
   .pend-table{ width:100%; border-collapse:collapse; font-size:13px; }
-  .pend-table th{ text-align:right; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#6B7280; padding:8px 10px; border-bottom:1px solid #E5E7EB; background:none; border-radius:0 !important; }
-  .pend-table th:first-child, .pend-table td:first-child{ text-align:left; }
-  .pend-table td{ text-align:right; padding:9px 10px; border-bottom:1px solid #F3F4F6; font-variant-numeric:tabular-nums; }
+  .pend-table th{ text-align:center; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#6B7280; padding:6px 8px 10px; background:none; border:none; border-radius:0 !important; }
+  .pend-table th:first-child{ text-align:left; padding-left:12px; }
+  .pend-table td{ text-align:center; padding:7px 8px; border:none; font-variant-numeric:tabular-nums; }
+  .pend-table td:first-child{ text-align:left; padding-left:12px; }
   .pend-table tr:hover{ background:none; }
-  .pend-table tr.atc td{ font-weight:700; color:#111827; border-top:1px solid #E5E7EB; }
-  .pend-table tr.atc td:first-child span{ font-weight:500; color:#6B7280; margin-left:6px; }
-  .pend-table tr.resp td{ font-size:12px; color:#6B7280; padding-top:5px; padding-bottom:5px; border-bottom:none; }
-  .pend-table tr.resp td:first-child{ padding-left:24px; }
-  .pend-table tr.total td{ font-weight:800; color:#111827; border-top:2px solid #111827; border-bottom:none; }
-  .pend-table .n-bad{ color:#B91C1C; } .pend-table .n-warn{ color:#B45309; }
+  .pend-grp tr.atc td{ background:#F3F6FA; padding-top:10px; padding-bottom:10px; }
+  .pend-grp tr.atc td:first-child{ border-radius:10px 0 0 10px; }
+  .pend-grp tr.atc td:last-child{ border-radius:0 10px 10px 0; }
+  .pend-grp tr.atc td b{ font-size:14px; color:#111827; }
+  .pend-grp tr.atc td em{ font-style:normal; color:#6B7280; margin-left:8px; font-weight:500; }
+  .pend-grp tr.atc .pn{ font-weight:700; font-size:14px; }
+  .pend-grp tr.resp td{ color:#374151; }
+  .pend-grp tr.resp td:first-child{ padding-left:22px; font-weight:500; }
+  .pend-grp tr:last-child td{ padding-bottom:14px; }
+  .av{ display:inline-flex; width:24px; height:24px; border-radius:50%; align-items:center; justify-content:center; font-size:10px; font-weight:700; background:#E0E7FF; color:#3730A3; margin-right:9px; vertical-align:middle; }
+  .pn{ display:inline-block; min-width:30px; padding:2px 8px; border-radius:999px; }
+  .pn.bad{ background:#FEE2E2; color:#B91C1C; font-weight:700; }
+  .pn.warn{ background:#FEF3C7; color:#B45309; font-weight:700; }
+  .pn.tot{ font-weight:700; color:#111827; }
+  .pend-table tr.total td{ background:#111827; color:#fff; font-weight:700; padding-top:11px; padding-bottom:11px; }
+  .pend-table tr.total td:first-child{ border-radius:10px 0 0 10px; }
+  .pend-table tr.total td:last-child{ border-radius:0 10px 10px 0; }
+  .pend-table tr.total .pn{ color:#fff; }
+  .pend-table tr.total .pn.bad{ background:#EF4444; color:#fff; } .pend-table tr.total .pn.warn{ background:#F59E0B; color:#fff; }
   .pend-foot{ display:flex; gap:10px; padding:16px 26px 20px; border-top:1px solid #EEF0F3; background:#FAFAFB; }
   /* ---------- rodapé: horários da base ---------- */
   .foot-card{ background:#F7F8FA; border:1px solid #EEF0F3; border-radius:14px; padding:6px 12px; }
@@ -4674,22 +4688,26 @@ function pendTexto(){
     if(rs.length === 1) L.push(`Responsável: ${rs[0].nome}`);
     else if(rs.length > 1){
       L.push('Responsáveis:');
-      rs.forEach(r => L.push(`• ${r.nome}${r.regra ? ` (${r.regra})` : ''}: ${r.k.atraso} atrasos, ${r.k.h24} em 24h`));
+      rs.forEach(r => L.push(`• ${r.nome}: ${r.k.atraso} atrasos, ${r.k.h24} em 24h`));
     }
     L.push('');
   });
   L.push('*TOTAL*', ...nums(total));
   return L.join('\n');
 }
+function respInitials(nome){
+  return String(nome).split('/').map(x => x.trim()[0] || '').join('').toUpperCase().slice(0,2) || '?';
+}
 function pendRowsHtml(groups, total){
-  const cell = (v, cls) => `<td class="${v && cls ? cls : ''}">${v}</td>`;
-  const nums = k => `${cell(k.plannable)}${cell(k.despachada)}${cell(k.atraso,'n-bad')}${cell(k.h24,'n-warn')}${cell(k.total)}`;
-  let html = '<thead><tr><th>ATC / responsável</th><th>Planejáveis</th><th>Despachadas</th><th>Atrasos</th><th>Em 24h</th><th>Total</th></tr></thead><tbody>';
+  const num = (v, cls) => `<td><span class="pn ${v && cls ? cls : ''}">${v}</span></td>`;
+  const nums = k => `${num(k.plannable)}${num(k.despachada)}${num(k.atraso,'bad')}${num(k.h24,'warn')}${num(k.total,'tot')}`;
+  let html = '<thead><tr><th>ATC</th><th>Planejáveis</th><th>Despachadas</th><th>Atrasos</th><th>Em 24h</th><th>Total</th></tr></thead>';
   groups.forEach(g => {
-    html += `<tr class="atc"><td>${escapeHtml(g.label)}${g.nome ? `<span>${escapeHtml(g.nome)}</span>` : ''}</td>${nums(g.k)}</tr>`;
-    g.resps.forEach(r => { html += `<tr class="resp"><td>↳ ${escapeHtml(r.nome)}${r.regra ? ` · ${escapeHtml(r.regra)}` : ''}</td>${nums(r.k)}</tr>`; });
+    html += `<tbody class="pend-grp"><tr class="atc"><td><b>${escapeHtml(g.label)}</b>${g.nome ? `<em>${escapeHtml(g.nome)}</em>` : ''}</td>${nums(g.k)}</tr>`;
+    g.resps.forEach(r => { html += `<tr class="resp"><td><span class="av">${escapeHtml(respInitials(r.nome))}</span>${escapeHtml(r.nome)}</td>${nums(r.k)}</tr>`; });
+    html += '</tbody>';
   });
-  html += `<tr class="total"><td>Total</td>${nums(total)}</tr></tbody>`;
+  html += `<tbody><tr class="total"><td>Total geral</td>${nums(total)}</tr></tbody>`;
   return html;
 }
 function renderPendencias(){
@@ -4705,57 +4723,150 @@ function openPendencias(base){
   renderPendencias();
   document.getElementById('pendOverlay').classList.add('show');
 }
-function pendPdf(){
-  const {groups, total} = pendGroups();
-  const st = pendStamp();
-  const etypa = pendBase === 'etypa';
-  const acc = etypa ? '#B91C1C' : '#1E3A8A';
-  const base = etypa ? 'Etypa' : 'Primarização · Religação e Restabelecimento';
-  const fig = (v, label, cls) => `<div class="fig"><div class="fv ${cls || ''}">${v}</div><div class="fl">${label}</div></div>`;
-  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pendências ${etypa ? 'Etypa' : 'Relig-Restab'} ${st.data.replace(/\//g,'-')} ${st.hora.replace(':','h')}</title>
-  <style>
-    @page{ size:A4; margin:16mm 15mm 16mm; }
-    *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    body{ font-family:"Segoe UI",Inter,Arial,sans-serif; color:#111827; margin:0; font-size:11.5px; }
-    .top{ display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:10px; border-bottom:2.5px solid ${acc}; }
-    .eyebrow{ font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:${acc}; }
-    h1{ margin:3px 0 0; font-size:21px; font-weight:700; letter-spacing:-.01em; }
-    .meta{ text-align:right; font-size:10.5px; color:#4B5563; line-height:1.6; }
-    .meta b{ color:#111827; }
-    .figs{ display:grid; grid-template-columns:repeat(4,1fr); margin:16px 0 18px; border:1px solid #E5E7EB; border-radius:6px; }
-    .fig{ padding:11px 14px; } .fig + .fig{ border-left:1px solid #E5E7EB; }
-    .fv{ font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; } .fv.bad{ color:#B91C1C; } .fv.warn{ color:#B45309; }
-    .fl{ font-size:9.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#6B7280; margin-top:2px; }
-    table{ width:100%; border-collapse:collapse; }
-    th{ font-size:9.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#4B5563; text-align:right; padding:7px 10px; background:#F3F4F6; border-bottom:1px solid #D1D5DB; }
-    th:first-child, td:first-child{ text-align:left; }
-    td{ text-align:right; padding:7px 10px; font-variant-numeric:tabular-nums; }
-    tr.atc td{ font-weight:700; border-top:1px solid #E5E7EB; padding-top:9px; }
-    tr.atc td:first-child span{ font-weight:400; color:#6B7280; margin-left:6px; }
-    tr.resp td{ color:#4B5563; font-size:10.5px; padding-top:3px; padding-bottom:3px; }
-    tr.resp td:first-child{ padding-left:22px; }
-    tr.atc + tr.resp td{ padding-top:2px; }
-    tr.total td{ font-weight:800; border-top:2px solid #111827; padding-top:9px; }
-    .n-bad{ color:#B91C1C; } .n-warn{ color:#B45309; }
-    .foot{ margin-top:18px; padding-top:8px; border-top:1px solid #E5E7EB; font-size:9.5px; color:#9CA3AF; display:flex; justify-content:space-between; }
-  </style></head><body>
-    <div class="top">
-      <div><div class="eyebrow">${base}</div><h1>Relatório de pendências por ATC</h1></div>
-      <div class="meta"><b>${st.data}</b> às <b>${st.hora}</b>${st.baixado ? `<br>Relatório base baixado às ${st.baixado}` : ''}</div>
-    </div>
-    <div class="figs">${fig(total.plannable,'Planejáveis')}${fig(total.despachada,'Despachadas')}${fig(total.atraso,'Em atraso', total.atraso ? 'bad' : '')}${fig(total.h24,'Vencem em 24h', total.h24 ? 'warn' : '')}</div>
-    <table>${pendRowsHtml(groups, total)}</table>
-    <div class="foot"><span>Painel Relig/Restab · ${total.total} OS consideradas</span><span>Gerado em ${st.data} ${st.hora}</span></div>
-  </body></html>`;
-  let frame = document.getElementById('pendPrintFrame');
-  if(frame) frame.remove();
-  frame = document.createElement('iframe');
-  frame.id = 'pendPrintFrame';
-  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
-  document.body.appendChild(frame);
-  const doc = frame.contentWindow.document;
-  doc.open(); doc.write(html); doc.close();
-  setTimeout(() => { try{ frame.contentWindow.focus(); frame.contentWindow.print(); }catch(err){ showToast('Não foi possível abrir a impressão: ' + err.message); } }, 250);
+let jsPdfPromise = null;
+function loadJsPdf(){
+  if(window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if(jsPdfPromise) return jsPdfPromise;
+  const urls = ['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+  jsPdfPromise = new Promise((resolve, reject) => {
+    const tryUrl = i => {
+      if(i >= urls.length){ jsPdfPromise = null; return reject(new Error('sem acesso à biblioteca de PDF')); }
+      const sc = document.createElement('script');
+      sc.src = urls[i]; sc.async = true;
+      sc.onload = () => (window.jspdf && window.jspdf.jsPDF) ? resolve(window.jspdf.jsPDF) : tryUrl(i + 1);
+      sc.onerror = () => { sc.remove(); tryUrl(i + 1); };
+      document.head.appendChild(sc);
+    };
+    tryUrl(0);
+  });
+  return jsPdfPromise;
+}
+async function pendPdf(){
+  const btn = document.getElementById('btnPendPdf');
+  const old = btn.textContent; btn.textContent = 'Gerando PDF…'; btn.disabled = true;
+  try{
+    const jsPDF = await loadJsPdf();
+    const {groups, total} = pendGroups();
+    const st = pendStamp();
+    const etypa = pendBase === 'etypa';
+    const doc = new jsPDF({unit:'mm', format:'a4'});
+    const W = 210, M = 14, CW = W - 2*M;
+    const C = {
+      acc: etypa ? [185,28,28] : [30,58,138], acc2: etypa ? [220,38,38] : [37,99,235],
+      ink:[17,24,39], muted:[107,114,128], line:[229,231,235], soft:[248,250,252],
+      red:[220,38,38], redSoft:[254,226,226], amb:[217,119,6], ambSoft:[254,243,199],
+      grn:[22,163,74], grnSoft:[220,252,231], blu:[37,99,235], bluSoft:[219,234,254], gray:[203,213,225]
+    };
+    const fill = c => doc.setFillColor(c[0], c[1], c[2]);
+    const draw = c => doc.setDrawColor(c[0], c[1], c[2]);
+    const txt = c => doc.setTextColor(c[0], c[1], c[2]);
+    const font = (style, size) => { doc.setFont('helvetica', style); doc.setFontSize(size); };
+
+    // cabeçalho
+    fill(C.acc); doc.rect(0, 0, W, 34, 'F');
+    fill(C.acc2); doc.rect(0, 34, W, 1.6, 'F');
+    txt([255,255,255]);
+    font('bold', 8.5); doc.text((etypa ? 'ETYPA' : 'PRIMARIZAÇÃO · RELIG/RESTAB'), M, 12);
+    font('bold', 20); doc.text('Pendências por ATC', M, 23);
+    font('normal', 9); doc.text(st.baixado ? `Relatório base baixado às ${st.baixado}` : 'Relatório de pendências', M, 29.5);
+    font('bold', 20); doc.text(st.hora, W - M, 20, {align:'right'});
+    font('normal', 9.5); doc.text(st.data, W - M, 27, {align:'right'});
+
+    // totais
+    let y = 44;
+    const tiles = [
+      ['Planejáveis', total.plannable, C.amb, C.ambSoft], ['Despachadas', total.despachada, C.grn, C.grnSoft],
+      ['Em atraso', total.atraso, C.red, C.redSoft], ['Vencem em 24h', total.h24, C.amb, C.ambSoft]
+    ];
+    const tw = (CW - 3*4) / 4;
+    tiles.forEach(([label, val, c, soft], i) => {
+      const x = M + i*(tw + 4);
+      fill(soft); doc.roundedRect(x, y, tw, 22, 3, 3, 'F');
+      fill(c); doc.roundedRect(x, y, 1.6, 22, 0.8, 0.8, 'F');
+      txt(c); font('bold', 20); doc.text(String(val), x + 6, y + 12);
+      txt(C.muted); font('bold', 7.5); doc.text(label.toUpperCase(), x + 6, y + 18);
+    });
+    y += 32;
+
+    // colunas dos números
+    const cols = [110, 130, 150, 168, 185];
+    const heads = ['Planej.', 'Desp.', 'Atrasos', 'Em 24h', 'Total'];
+    txt(C.muted); font('bold', 7.5);
+    doc.text('ATC / RESPONSÁVEIS', M + 2, y);
+    heads.forEach((h, i) => doc.text(h.toUpperCase(), cols[i], y, {align:'center'}));
+    y += 4;
+
+    const numCell = (v, x, yy, kind, big) => {
+      const sv = String(v);
+      if(v && (kind === 'bad' || kind === 'warn')){
+        const bg = kind === 'bad' ? C.redSoft : C.ambSoft, fg = kind === 'bad' ? C.red : C.amb;
+        const w = Math.max(9, doc.getTextWidth(sv) + 5);
+        fill(bg); doc.roundedRect(x - w/2, yy - (big ? 4.6 : 4), w, big ? 6.4 : 5.6, 2.8, 2.8, 'F');
+        txt(fg);
+      } else txt(kind === 'tot' ? C.ink : C.ink);
+      doc.text(sv, x, yy, {align:'center'});
+    };
+    const maxTotal = Math.max(1, ...groups.map(g => g.k.total));
+
+    groups.forEach(g => {
+      const hCard = 18.5 + g.resps.length * 8;
+      if(y + hCard > 280){ doc.addPage(); y = 18; }
+      draw(C.line); doc.setLineWidth(0.3);
+      fill([255,255,255]); doc.roundedRect(M, y, CW, hCard, 3, 3, 'FD');
+      fill(C.soft); doc.roundedRect(M + 0.15, y + 0.15, CW - 0.3, 15, 3, 3, 'F'); doc.rect(M + 0.15, y + 8, CW - 0.3, 7.2, 'F');
+      fill(C.acc2); doc.roundedRect(M, y, 1.8, hCard, 0.9, 0.9, 'F');
+      // título da ATC
+      txt(C.ink); font('bold', 12.5); doc.text(g.label, M + 6, y + 9.5);
+      const lw = doc.getTextWidth(g.label);
+      if(g.nome){ txt(C.muted); font('normal', 11); doc.text(g.nome, M + 8 + lw, y + 9.5); }
+      font('bold', 11);
+      numCell(g.k.plannable, cols[0], y + 9.5); numCell(g.k.despachada, cols[1], y + 9.5);
+      numCell(g.k.atraso, cols[2], y + 9.5, 'bad', true); numCell(g.k.h24, cols[3], y + 9.5, 'warn', true); numCell(g.k.total, cols[4], y + 9.5, 'tot');
+      // barra: atraso / 24h / demais
+      const bx = M + 6, bw = 92 * (g.k.total / maxTotal), by = y + 12.2;
+      fill([241,245,249]); doc.roundedRect(bx, by, 92, 1.6, 0.8, 0.8, 'F');
+      const parts = [[g.k.atraso, C.red], [g.k.h24, [245,158,11]], [Math.max(0, g.k.total - g.k.atraso - g.k.h24), C.gray]];
+      let px = bx;
+      parts.forEach(([v, c]) => { if(!v || !g.k.total) return; const w = bw * v / g.k.total; fill(c); doc.rect(px, by, w, 1.6, 'F'); px += w; });
+      // responsáveis
+      let ry = y + 22;
+      g.resps.forEach(r => {
+        fill([224,231,255]); doc.circle(M + 9, ry - 1.3, 2.7, 'F');
+        txt([55,48,163]); font('bold', 6.5); doc.text(respInitials(r.nome), M + 9, ry - 0.3, {align:'center'});
+        txt(C.ink); font('normal', 10); doc.text(r.nome, M + 14, ry);
+        font('normal', 10);
+        numCell(r.k.plannable, cols[0], ry); numCell(r.k.despachada, cols[1], ry);
+        numCell(r.k.atraso, cols[2], ry, 'bad'); numCell(r.k.h24, cols[3], ry, 'warn'); numCell(r.k.total, cols[4], ry, 'tot');
+        ry += 8;
+      });
+      y += hCard + 5;
+    });
+
+    // total geral
+    if(y + 16 > 285){ doc.addPage(); y = 18; }
+    fill(C.ink); doc.roundedRect(M, y, CW, 14, 3, 3, 'F');
+    txt([255,255,255]); font('bold', 12); doc.text('Total geral', M + 6, y + 9);
+    const tc = (v, x) => doc.text(String(v), x, y + 9, {align:'center'});
+    tc(total.plannable, cols[0]); tc(total.despachada, cols[1]); tc(total.atraso, cols[2]); tc(total.h24, cols[3]); tc(total.total, cols[4]);
+
+    // rodapé em todas as páginas
+    const pages = doc.getNumberOfPages();
+    for(let i = 1; i <= pages; i++){
+      doc.setPage(i);
+      draw(C.line); doc.setLineWidth(0.3); doc.line(M, 287, W - M, 287);
+      txt(C.muted); font('normal', 8);
+      doc.text(`Painel Relig/Restab · ${total.total} OS consideradas`, M, 291.5);
+      doc.text(`Gerado em ${st.data} às ${st.hora}${pages > 1 ? ` · página ${i}/${pages}` : ''}`, W - M, 291.5, {align:'right'});
+    }
+    const nome = `pendencias_${etypa ? 'etypa' : 'relig_restab'}_${st.data.split('/').reverse().join('-')}_${st.hora.replace(':','h')}.pdf`;
+    doc.save(nome);
+    showToast('PDF baixado');
+  }catch(err){
+    console.error(err);
+    showToast('Não foi possível gerar o PDF: ' + err.message);
+  }finally{
+    btn.textContent = old; btn.disabled = false;
+  }
 }
 (function bindPendencias(){
   const ov = document.getElementById('pendOverlay');
