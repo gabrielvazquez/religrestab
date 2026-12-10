@@ -662,6 +662,21 @@
   /* letras miúdas fora (avisos de importação viram notificação flutuante) */
   .page-sub, .panel-sub, .import-note, .footer-note, .kpi-sub, .region-count{ display:none !important; }
   .btn-folder.busy{ opacity:.7; pointer-events:none; }
+  /* ---------- responsável ---------- */
+  .resp-tag{ display:inline-block; margin-top:3px; font-size:11px; font-weight:600; color:#4B5563; background:#F3F4F6; border-radius:999px; padding:1px 8px; white-space:nowrap; }
+  /* ---------- pendências ---------- */
+  .pend-modal{ max-width:640px; }
+  .pend-opts{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:12px; }
+  .seg{ display:inline-flex; background:var(--gray-100); border-radius:10px; padding:3px; gap:2px; }
+  .seg button{ border:none; background:none; font:inherit; font-size:12.5px; font-weight:600; color:var(--gray-700); padding:6px 12px; border-radius:8px; cursor:pointer; }
+  .seg button.active{ background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(16,24,40,.12); }
+  .pend-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; max-height:300px; overflow-y:auto; padding:2px; }
+  .pend-card{ border:1px solid #EEF0F3; border-radius:12px; padding:12px 14px; background:#fff; }
+  .pend-card h4{ margin:0 0 8px; font-size:13.5px; font-weight:700; }
+  .pend-line{ display:flex; justify-content:space-between; font-size:12.5px; color:#4B5563; padding:2px 0; }
+  .pend-line b{ color:var(--ink); }
+  .pend-line.bad b{ color:var(--red); } .pend-line.warn b{ color:var(--amber); }
+  .pend-text{ width:100%; height:150px; margin-top:12px; font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; border:1px solid var(--gray-200); border-radius:10px; padding:10px 12px; resize:vertical; color:#374151; background:#FAFAFB; }
   /* ---------- rodapé: horários da base ---------- */
   .foot-card{ background:#F7F8FA; border:1px solid #EEF0F3; border-radius:14px; padding:6px 12px; }
   .foot-row{ display:flex; align-items:center; gap:9px; padding:8px 0; }
@@ -889,6 +904,10 @@
             <div class="page-sub">Acompanhamento das ordens de serviço de primarização por região, equipe e prazo</div>
           </div>
           <div class="head-actions">
+            <button class="btn" type="button" data-pendencias="main" title="Copiar ou gerar PDF com as pendências por região">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.2"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M8.5 13l2.3 2.3L15.5 11"/></svg>
+              Pendências
+            </button>
             <input class="upload-input" id="fileImport" type="file" accept=".csv,.xlsx,.xls" multiple>
             <button class="btn btn-primary" id="btnImport" data-admin-only="1" style="display:none;" title="Aceita CSV, XLSX e XLS">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
@@ -992,6 +1011,7 @@
             <select class="filter-select" id="filterServico"><option value="">Todos os serviços</option></select>
             <select class="filter-select" id="filterStatus"><option value="">Todos os status</option></select>
             <select class="filter-select" id="filterEquipe"><option value="">Todas as equipes</option></select>
+            <select class="filter-select" id="filterResp"><option value="">Todos os responsáveis</option></select>
             <select class="filter-select" id="filterSituacao">
               <option value="">Toda situação de prazo</option>
               <option value="atraso">Em atraso</option>
@@ -1357,6 +1377,10 @@
             <div class="page-sub">Base independente do painel principal — os serviços da sua equipe não entram aqui</div>
           </div>
           <div class="head-actions">
+            <button class="btn" type="button" data-pendencias="etypa" title="Copiar ou gerar PDF com as pendências por região">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.2"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M8.5 13l2.3 2.3L15.5 11"/></svg>
+              Pendências
+            </button>
             <button class="btn btn-etypa-exec" data-etypa-exec-toggle type="button" title="Mostrar só os serviços executados escolhidos">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
               Executados <span class="exec-count">0</span>
@@ -1600,6 +1624,24 @@
   </div>
 </div>
 
+<!-- ===================== PENDÊNCIAS ===================== -->
+<div class="form-modal-overlay" id="pendOverlay">
+  <div class="form-modal pend-modal">
+    <h3 id="pendTitle">Pendências</h3>
+    <div class="pend-opts">
+      <div class="seg" id="pendBaseSeg"><button type="button" data-base="main">Primarização</button><button type="button" data-base="etypa">Etypa</button></div>
+      <div class="seg" id="pendGroupSeg"><button type="button" data-group="regiao">Por região</button><button type="button" data-group="resp">Por responsável</button></div>
+    </div>
+    <div class="pend-grid" id="pendGrid"></div>
+    <textarea class="pend-text" id="pendText" readonly></textarea>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="btnPendCopy" type="button">Copiar texto</button>
+      <button class="btn" id="btnPendPdf" type="button">Gerar PDF</button>
+      <button class="btn" id="btnPendClose" type="button" style="margin-left:auto;">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===================== PRIMARIZAÇÃO: configuração de temas ===================== -->
 <div class="form-modal-overlay" id="primConfigOverlay">
   <div class="form-modal wide">
@@ -1679,7 +1721,40 @@ try{
 }catch(err){}
 function saveConfig(){ try{ localStorage.setItem('relig-config', JSON.stringify(CONFIG)); }catch(err){} }
 
-function isSemOpRow(){ return false; } /* menu SEM OP removido */
+function isSemOpRow(){ return false; }
+
+/* ==================== RESPONSÁVEL por ATC / setor ====================
+   Ordem importa: a primeira regra que bate vale. Para mudar, edite aqui. */
+const RESPONSAVEIS = [
+  {atc:917, nome:'Gabriel/Rebeca'},
+  {atc:915, setorDe:1, setorAte:39, nome:'Gabriel/Rebeca'},
+  {atc:915, nome:'Pamela'},
+  {atc:919, nome:'Pamela'},
+  {atc:947, nome:'Hellen/Raphael'},
+  {atc:72,  nome:'Raphael'},
+];
+/* quando a planilha não traz ATC, usa a região */
+const ATC_POR_REGIAO = {'JARDINS':917, 'IPIRANGA':915, 'MOOCA':919, 'SAO MATEUS':947};
+function atcCode(r){
+  const m = String((r && r.atc) ?? '').match(/\d+/);
+  if(m) return Number(m[0]);
+  const reg = String((r && r.regiao) || '').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+  return ATC_POR_REGIAO[reg] ?? null;
+}
+function responsavelOf(r){
+  const atc = atcCode(r);
+  const sm = String((r && r.setor) ?? '').match(/\d+/);
+  const setor = sm ? Number(sm[0]) : null;
+  for(const rule of RESPONSAVEIS){
+    if(rule.atc !== atc) continue;
+    if(rule.setorDe != null){ if(setor == null || setor < rule.setorDe || setor > rule.setorAte) continue; }
+    return rule.nome;
+  }
+  return 'Sem responsável';
+}
+function regiaoCell(r){
+  return `${titleCase(String(r.regiao||''))}<div><span class="resp-tag" title="Responsável (ATC ${atcCode(r) ?? '—'}${r.setor ? ' · setor ' + r.setor : ''})">${escapeHtml(responsavelOf(r))}</span></div>`;
+} /* menu SEM OP removido */
 
 let excludedServiceTerms = [];
 try{ excludedServiceTerms = JSON.parse(localStorage.getItem('primarizacao-excluded-services') || '[]'); }catch(err){ excludedServiceTerms = []; }
@@ -2606,6 +2681,15 @@ function initTableFilters(){
   const statusSel = document.getElementById('filterStatus');
   statusSel.innerHTML = statusOptionsHtml(DATA);
   statusSel.value = tableFilters.status || '';
+  const respSel = document.getElementById('filterResp');
+  if(respSel){
+    const rc = {};
+    DATA.forEach(r => { const n = responsavelOf(r); rc[n] = (rc[n]||0)+1; });
+    const order = [...new Set([...RESPONSAVEIS.map(x => x.nome), 'Sem responsável'])];
+    respSel.innerHTML = '<option value="">Todos os responsáveis</option>' + order.filter(n => rc[n]).map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (${rc[n]})</option>`).join('');
+    respSel.value = rc[tableFilters.resp] ? tableFilters.resp : '';
+    respSel.onchange = e => { tableFilters.resp = e.target.value; tableExtra = 0; renderTable(); };
+  }
   const equipeSel = document.getElementById('filterEquipe');
   if(equipeSel){
     const counts = {};
@@ -2898,6 +2982,7 @@ function filteredRows(){
     if(tableFilters.regiao && normaliseText(r.regiao) !== normaliseText(tableFilters.regiao)) return false;
     if(tableFilters.status && statusLabel(r.status) !== tableFilters.status) return false;
     if(tableFilters.equipe && r.equipe !== tableFilters.equipe) return false;
+    if(tableFilters.resp && responsavelOf(r) !== tableFilters.resp) return false;
     if(tableFilters.servico && normaliseText(r.servico) !== normaliseText(tableFilters.servico)) return false;
     if(tableFilters.situacao && parseResidual(null, r.prazoExecucao).cat !== tableFilters.situacao) return false;
     if(tableFilters.q){
@@ -2909,9 +2994,9 @@ function filteredRows(){
 }
 function normaliseText(value){ return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(); }
 function clearTableFilters(){
-  tableFilters = {regiao:'', status:'', situacao:'', servico:'', equipe:'', q:''};
+  tableFilters = {regiao:'', status:'', situacao:'', servico:'', equipe:'', resp:'', q:''};
   tableExtra = 0;
-  ['filterRegiao','filterStatus','filterSituacao','filterServico','filterEquipe','tableSearch','globalSearch'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  ['filterRegiao','filterStatus','filterSituacao','filterServico','filterEquipe','filterResp','tableSearch','globalSearch'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
   sortKey = 'dataInsercao'; sortDir = 'desc';
   renderTable();
 }
@@ -2966,7 +3051,7 @@ function renderTable(){
         <div class="addr-main">${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''}</div>
         <div class="addr-sub">${escapeHtml(r.bairro)}</div>
       </td>
-      <td>${titleCase(r.regiao)}</td>
+      <td>${regiaoCell(r)}</td>
       <td>${escapeHtml(titleCase(r.equipe.replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim()))}${own?' <span class="badge badge-own-team">✅ Equipe Própria</span>':''}</td>
       <td><span class="badge ${statusBadgeClass(r.status)}">${r.status}</span></td>
       ${prazoCellHtml(r)}
@@ -3155,7 +3240,7 @@ function renderLateTable(){
       <td class="mono">${r.os}</td>
       <td>${escapeHtml(r.servico)}</td>
       <td><div class="addr-main">${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''}</div><div class="addr-sub">${escapeHtml(r.bairro)}</div></td>
-      <td>${titleCase(r.regiao)}</td>
+      <td>${regiaoCell(r)}</td>
       <td>${escapeHtml(titleCase(r.equipe.replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim()))}</td>
       <td><span class="badge ${statusBadgeClass(r.status)}">${r.status}</span></td>
       ${prazoCellHtml(r)}
@@ -3185,6 +3270,7 @@ function openDrawer(osNum){
     ['Status', `<span class="badge ${statusBadgeClass(r.status)}">${r.status}</span>`],
     ['Situação de prazo', situacaoBadge(r.situacao)],
     ['Região', titleCase(r.regiao)],
+    ['Responsável', `${escapeHtml(responsavelOf(r))} <span class="addr-sub">(ATC ${atcCode(r) ?? '—'}${r.setor ? ' · setor ' + escapeHtml(String(r.setor)) : ''})</span>`],
     ['Unidade Executante', r.unidade || '—'],
     ['Equipe', titleCase(r.equipe.replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim())],
     ['Endereço completo', `${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''} ${escapeHtml(r.complemento||'')}`],
@@ -3424,8 +3510,8 @@ function buildStyledXlsx(rows, opts){
     xfs.push(`<xf numFmtId="0" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"${h?` horizontal="${h}"`:''}${wrap?' wrapText="1"':''}/></xf>`);
     return xfMap[key] = xfs.length-1;
   };
-  const headers = ['Nº OS','Situação','Tempo restante','Prazo de execução','Serviço','Status','Unidade executante','Região','Equipe','Endereço','Bairro','Município'];
-  const widths  = [14, 15, 24, 18, 40, 15, 13, 15, 32, 42, 22, 15];
+  const headers = ['Nº OS','Situação','Tempo restante','Prazo de execução','Serviço','Status','Unidade executante','Região','Responsável','Equipe','Endereço','Bairro','Município'];
+  const widths  = [14, 15, 24, 18, 40, 15, 13, 15, 17, 32, 42, 22, 15];
   const nCols = headers.length, last = colLetter(nCols-1);
   const counts = {atraso:0,'24h':0,ok:0,semprazo:0};
   const prepared = rows.map(r => { const cat = parseResidual(null, r.prazoExecucao).cat; counts[cat]++; return {r, cat}; });
@@ -3454,7 +3540,7 @@ function buildStyledXlsx(rows, opts){
     const vals = [
       [String(r.os), center], [SIT_TEXT[cat], sit], [computeRemaining(r.prazoExecucao)?.label || 'Sem prazo definido', sitLeft],
       [r.prazoExecucao ? fmtDateFull(r.prazoExecucao) : '—', center], [r.servico || '', normal], [statusLabel(r.status), center],
-      [unidadeSigla(r), st(8, fill, 1, 'center')], [titleCase(String(r.regiao||'')), normal], [titleCase(String(r.equipe||'').replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim()), normal],
+      [unidadeSigla(r), st(8, fill, 1, 'center')], [titleCase(String(r.regiao||'')), normal], [responsavelOf(r), normal], [titleCase(String(r.equipe||'').replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim()), normal],
       [`${r.endereco||''}${r.numero ? ', '+r.numero : ''}${r.complemento ? ' '+r.complemento : ''}`, normal], [r.bairro || '', normal], [r.municipio || '', normal],
     ];
     out.push(`<row r="${rowNum}" ht="18" customHeight="1">${vals.map(([v,s],i)=>cell(colLetter(i)+rowNum, v, s)).join('')}</row>`);
@@ -3528,7 +3614,7 @@ function exportRows(rows, filename, opts){
   }catch(err){
     console.error('Falha ao gerar Excel, exportando CSV', err);
     downloadCSV(sorted.map(r => ({'Número OS': r.os, 'Situação': SIT_TEXT[parseResidual(null, r.prazoExecucao).cat], 'Tempo Restante': computeRemaining(r.prazoExecucao)?.label || 'Sem prazo definido',
-      'Prazo de Execução': fmtDateFull(r.prazoExecucao), 'Serviço': r.servico, 'Status': statusLabel(r.status), 'Unidade executante': unidadeSigla(r), 'Região': titleCase(String(r.regiao||'')),
+      'Prazo de Execução': fmtDateFull(r.prazoExecucao), 'Serviço': r.servico, 'Status': statusLabel(r.status), 'Unidade executante': unidadeSigla(r), 'Região': titleCase(String(r.regiao||'')), 'Responsável': responsavelOf(r),
       'Equipe': r.equipe, 'Endereço': r.endereco, 'Número': r.numero, 'Bairro': r.bairro})), filename.replace(/\.xlsx$/i,'.csv'));
   }
 }
@@ -3669,7 +3755,7 @@ function renderUrgentTable(){
         <div class="addr-main">${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''}</div>
         <div class="addr-sub">${escapeHtml(r.bairro)}</div>
       </td>
-      <td>${titleCase(r.regiao)}</td>
+      <td>${regiaoCell(r)}</td>
       <td>${escapeHtml(titleCase(String(r.equipe).replace('PRIMARIZAÇÃO -','').replace('PRIMARIZAÇÃO-','').trim()))}</td>
       <td><span class="badge ${statusBadgeClass(r.status)}">${r.status}</span></td>
       ${prazoCellHtml(r)}
@@ -3959,7 +4045,7 @@ function renderEtypaTable(){
         <div class="addr-main">${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''}</div>
         <div class="addr-sub">${escapeHtml(r.bairro)}</div>
       </td>
-      <td>${titleCase(r.regiao)}</td>
+      <td>${regiaoCell(r)}</td>
       <td>${escapeHtml(titleCase(String(r.equipe)))}</td>
       <td><span class="badge ${statusBadgeClass(r.status)}">${r.status}</span></td>
       ${prazoCellHtml(r)}
@@ -4016,7 +4102,7 @@ function renderEtypaLate(){
       <td class="mono">${r.os}</td>
       <td>${escapeHtml(r.servico)}</td>
       <td><div class="addr-main">${escapeHtml(r.endereco)}${r.numero?', '+r.numero:''}</div><div class="addr-sub">${escapeHtml(r.bairro)}</div></td>
-      <td>${titleCase(String(r.regiao||''))}</td>
+      <td>${regiaoCell(r)}</td>
       <td>${escapeHtml(titleCase(String(r.equipe||'')))}</td>
       <td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
       ${prazoCellHtml(r)}
@@ -4507,6 +4593,144 @@ function applyEtypaExec(){
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') closeEtypaExec(); });
   updateEtypaExecButtons();
+})();
+
+/* ---------------- Pendências: copiar texto / PDF ---------------- */
+let pendBase = 'main', pendGroup = 'regiao';
+function pendRows(){
+  const rows = pendBase === 'etypa' ? etypaRows() : DATA;
+  rows.forEach(r => { r.situacao = parseResidual(null, r.prazoExecucao).cat; });
+  return rows;
+}
+function pendGroups(){
+  const rows = pendRows();
+  const keyOf = pendGroup === 'resp' ? (r => responsavelOf(r)) : (r => titleCase(String(r.regiao || 'Sem região')));
+  const map = new Map();
+  rows.forEach(r => {
+    const key = keyOf(r);
+    if(!map.has(key)) map.set(key, []);
+    map.get(key).push(r);
+  });
+  let keys = [...map.keys()];
+  if(pendGroup === 'resp'){
+    const order = [...new Set([...RESPONSAVEIS.map(x => x.nome), 'Sem responsável'])];
+    keys.sort((a,b) => order.indexOf(a) - order.indexOf(b));
+  } else keys.sort((a,b) => a.localeCompare(b,'pt-BR'));
+  const groups = keys.map(k => ({nome:k, k: computeKpis(map.get(k))}));
+  return {groups, total: computeKpis(rows)};
+}
+function pendStamp(){
+  const meta = pendBase === 'etypa' ? etypaMeta : importMeta;
+  const now = new Date();
+  const data = now.toLocaleDateString('pt-BR');
+  const hora = now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  const baixado = meta && meta.fileTime ? fmtFootTime(meta.fileTime) : '';
+  return {data, hora, baixado};
+}
+function pendTexto(){
+  const {groups, total} = pendGroups();
+  const st = pendStamp();
+  const titulo = pendBase === 'etypa' ? 'Pendências Etypa' : 'Pendências Relig/Restab';
+  const linhas = [`*${titulo}* — ${st.data} ${st.hora}${st.baixado ? ` (relatório das ${st.baixado})` : ''}`, ''];
+  const bloco = (nome, k) => [`*${nome}*`, `${k.plannable} planejáveis`, `${k.despachada} despachadas`, `${k.atraso} atrasos`, `${k.h24} em 24h`, ''];
+  groups.forEach(g => linhas.push(...bloco(g.nome, g.k)));
+  linhas.push(...bloco('Total', total));
+  return linhas.join('\n').trim();
+}
+function renderPendencias(){
+  const {groups, total} = pendGroups();
+  document.querySelectorAll('#pendBaseSeg button').forEach(b => b.classList.toggle('active', b.dataset.base === pendBase));
+  document.querySelectorAll('#pendGroupSeg button').forEach(b => b.classList.toggle('active', b.dataset.group === pendGroup));
+  const card = (nome, k) => `<div class="pend-card"><h4>${escapeHtml(nome)}</h4>
+    <div class="pend-line"><span>Planejáveis</span><b>${k.plannable}</b></div>
+    <div class="pend-line"><span>Despachadas</span><b>${k.despachada}</b></div>
+    <div class="pend-line ${k.atraso ? 'bad' : ''}"><span>Atrasos</span><b>${k.atraso}</b></div>
+    <div class="pend-line ${k.h24 ? 'warn' : ''}"><span>Em 24h</span><b>${k.h24}</b></div></div>`;
+  document.getElementById('pendGrid').innerHTML = groups.map(g => card(g.nome, g.k)).join('') + card('Total', total);
+  document.getElementById('pendText').value = pendTexto();
+}
+function openPendencias(base){
+  pendBase = base === 'etypa' ? 'etypa' : 'main';
+  renderPendencias();
+  document.getElementById('pendOverlay').classList.add('show');
+}
+function pendPdf(){
+  const {groups, total} = pendGroups();
+  const st = pendStamp();
+  const etypa = pendBase === 'etypa';
+  const cor = etypa ? '#DC2626' : '#2563EB';
+  const titulo = etypa ? 'Pendências · Etypa' : 'Pendências · Relig/Restab';
+  const tot = Math.max(1, ...groups.map(g => g.k.total));
+  const metric = (label, val, c) => `<div class="m"><div class="mv" style="color:${c}">${val}</div><div class="ml">${label}</div></div>`;
+  const cardHtml = (g, isTotal) => {
+    const k = g.k, n = Math.max(1, k.total);
+    const seg = (v, c) => v ? `<i style="flex:${v};background:${c}"></i>` : '';
+    return `<div class="card ${isTotal ? 'total' : ''}">
+      <div class="ch"><div class="cn">${escapeHtml(g.nome)}</div><div class="ct">${k.total} OS</div></div>
+      <div class="ms">${metric('Planejáveis', k.plannable, '#D97706')}${metric('Despachadas', k.despachada, '#16A34A')}${metric('Atrasos', k.atraso, '#DC2626')}${metric('Em 24h', k.h24, '#EA580C')}</div>
+      <div class="bar">${seg(k.atraso,'#EF4444')}${seg(k.h24,'#F59E0B')}${seg(Math.max(0, k.total - k.atraso - k.h24),'#CBD5E1')}</div>
+    </div>`;
+  };
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${titulo} ${st.data.replace(/\//g,'-')} ${st.hora.replace(':','h')}</title>
+  <style>
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    body{ font-family:Inter,Segoe UI,Arial,sans-serif; color:#111827; margin:0; }
+    .head{ background:${cor}; color:#fff; border-radius:14px; padding:18px 22px; display:flex; justify-content:space-between; align-items:flex-end; }
+    .head h1{ margin:0; font-size:22px; } .head .sub{ font-size:12px; opacity:.85; margin-top:4px; }
+    .head .when{ text-align:right; font-size:12px; } .head .when b{ font-size:18px; display:block; }
+    .kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0 16px; }
+    .kpi{ border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px; }
+    .kpi .v{ font-size:26px; font-weight:800; } .kpi .l{ font-size:11px; color:#6B7280; text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
+    .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .card{ border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px; break-inside:avoid; }
+    .card.total{ grid-column:1 / -1; background:#F9FAFB; }
+    .ch{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+    .cn{ font-size:15px; font-weight:800; } .ct{ font-size:12px; color:#6B7280; font-weight:600; }
+    .ms{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .mv{ font-size:22px; font-weight:800; line-height:1; } .ml{ font-size:10.5px; color:#6B7280; margin-top:3px; font-weight:600; }
+    .bar{ display:flex; gap:2px; height:7px; border-radius:99px; overflow:hidden; background:#F3F4F6; margin-top:10px; }
+    .bar i{ display:block; }
+    .leg{ display:flex; gap:14px; font-size:11px; color:#6B7280; margin-top:12px; } .leg i{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  </style></head><body>
+    <div class="head"><div><h1>${titulo}</h1><div class="sub">${pendGroup === 'resp' ? 'Por responsável' : 'Por região'}${st.baixado ? ' · relatório baixado às ' + st.baixado : ''}</div></div>
+      <div class="when"><b>${st.hora}</b>${st.data}</div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" style="color:#D97706">${total.plannable}</div><div class="l">Planejáveis</div></div>
+      <div class="kpi"><div class="v" style="color:#16A34A">${total.despachada}</div><div class="l">Despachadas</div></div>
+      <div class="kpi"><div class="v" style="color:#DC2626">${total.atraso}</div><div class="l">Atrasos</div></div>
+      <div class="kpi"><div class="v" style="color:#EA580C">${total.h24}</div><div class="l">Em 24h</div></div>
+    </div>
+    <div class="grid">${groups.map(g => cardHtml(g)).join('')}${cardHtml({nome:'Total', k: total}, true)}</div>
+    <div class="leg"><span><i style="background:#EF4444"></i>Em atraso</span><span><i style="background:#F59E0B"></i>Vence em 24h</span><span><i style="background:#CBD5E1"></i>Demais</span></div>
+  </body></html>`;
+  let frame = document.getElementById('pendPrintFrame');
+  if(frame) frame.remove();
+  frame = document.createElement('iframe');
+  frame.id = 'pendPrintFrame';
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+  document.body.appendChild(frame);
+  const doc = frame.contentWindow.document;
+  doc.open(); doc.write(html); doc.close();
+  setTimeout(() => { try{ frame.contentWindow.focus(); frame.contentWindow.print(); }catch(err){ showToast('Não foi possível abrir a impressão: ' + err.message); } }, 250);
+}
+(function bindPendencias(){
+  const ov = document.getElementById('pendOverlay');
+  if(!ov) return;
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pendencias]'); if(b) openPendencias(b.dataset.pendencias); });
+  ov.addEventListener('click', e => {
+    if(e.target === ov) return ov.classList.remove('show');
+    const bb = e.target.closest('#pendBaseSeg [data-base]'); if(bb){ pendBase = bb.dataset.base; renderPendencias(); }
+    const gb = e.target.closest('#pendGroupSeg [data-group]'); if(gb){ pendGroup = gb.dataset.group; renderPendencias(); }
+  });
+  document.getElementById('btnPendClose').addEventListener('click', () => ov.classList.remove('show'));
+  document.getElementById('btnPendCopy').addEventListener('click', async () => {
+    const txt = pendTexto();
+    try{ await navigator.clipboard.writeText(txt); showToast('Pendências copiadas — é só colar no grupo'); }
+    catch(err){ const ta = document.getElementById('pendText'); ta.focus(); ta.select(); try{ document.execCommand('copy'); showToast('Pendências copiadas — é só colar no grupo'); }catch(e2){ showToast('Selecione o texto e copie com Ctrl+C'); } }
+  });
+  document.getElementById('btnPendPdf').addEventListener('click', pendPdf);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') ov.classList.remove('show'); });
 })();
 
 /* ---------------- navegação filtrada (estados clicáveis) ---------------- */
